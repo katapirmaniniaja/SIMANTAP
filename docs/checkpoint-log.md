@@ -80,7 +80,7 @@ dan hasil demo singkat. Jangan menulis klaim yang belum benar-benar berjalan.
 | Test | `mvn test` → 20 test, 0 gagal, 0 error (Surefire) |
 | Demo CLI | `java -jar target/simantap.jar` → `RUN_EXIT=0`, seluruh 8 bagian demo tampil |
 | Build | `mvn -DskipTests package` → `BUILD_EXIT=0` |
-| Commit | _diisi setelah push_ |
+| Commit | `d04f480` — `feat: selesaikan checkpoint 1 domain model dan demo CLI` |
 
 ### Rincian yang Dikerjakan
 
