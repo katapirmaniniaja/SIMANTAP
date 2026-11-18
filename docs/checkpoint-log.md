@@ -60,26 +60,47 @@ dan hasil demo singkat. Jangan menulis klaim yang belum benar-benar berjalan.
 
 ## Minggu 11 — Checkpoint 1
 
-**Tanggal:** 9–15 November 2026
+**Tanggal:** 9–15 November 2026 (diselesaikan 18 November 2026)
 **Fokus:** abstract class, turunan, interface, collection, exception, unit test
 
 ### Checklist
 
-- [ ] `Tugas` abstract + dua turunan
-- [ ] Interface `BatasWaktu` dipakai dua kelas
-- [ ] `List<Tugas>` + `Map<Kategori, List<Tugas>>`
-- [ ] Comparator/lambda deadline
-- [ ] `SimantapException` + tiga turunan
-- [ ] Demo CLI tanpa GUI dan tanpa database
-- [ ] Minimal 4 unit test lulus
+- [x] `Tugas` abstract + dua turunan
+- [x] Interface `BatasWaktu` dipakai dua kelas
+- [x] `List<Tugas>` + `Map<Kategori, List<Tugas>>`
+- [x] Comparator/lambda deadline
+- [x] `SimantapException` + tiga turunan
+- [x] Demo CLI tanpa GUI dan tanpa database
+- [x] Minimal 4 unit test lulus
 
 ### Bukti
 
 | Item | Hasil |
 |---|---|
-| Test | _diisi_ |
-| Demo CLI | _diisi_ |
-| Commit | _diisi_ |
+| Test | `mvn test` → 20 test, 0 gagal, 0 error (Surefire) |
+| Demo CLI | `java -jar target/simantap.jar` → `RUN_EXIT=0`, seluruh 8 bagian demo tampil |
+| Build | `mvn -DskipTests package` → `BUILD_EXIT=0` |
+| Commit | _diisi setelah push_ |
+
+### Rincian yang Dikerjakan
+
+| Komponen | Keterangan |
+|---|---|
+| `Tugas` | abstract class, validasi constructor, `hitungPoin()` polimorfik, `selesaikan()`, `bukaKembali()`, daftar riwayat |
+| `TugasBerbatasWaktu` | turunan + `implements BatasWaktu`, rumus prioritas & estimasi, hook deadline |
+| `RutinitasHarian` | turunan tanpa `BatasWaktu`, rumus durasi & target |
+| `RiwayatPenyelesaian` | `implements BatasWaktu`, snapshot deadline, status ketepatan, poin dasar + bonus |
+| `StatusKetepatan` | enum `TEPAT_WAKTU`, `TERLAMBAT`, `TANPA_DEADLINE` |
+| `TugasComparator` | Comparator deadline, tugas tanpa deadline di akhir |
+| `TugasCollections` | sorting, grouping `Map`, total poin, filter kedaluwarsa |
+| Exception | `SimantapException` + `ValidasiTugasException`, `TugasKedaluwarsaException`, `DataTidakDitemukanException` |
+| Demo | `DemoCheckpoint1` dan `App` (entry point JAR) |
+| Test | `TugasTest` (11), `RiwayatPenyelesaianTest` (4), `TugasCollectionsTest` (5) |
+
+**Catatan:** rumus `RutinitasHarian` yang dipakai adalah
+`10 + (min(durasiMenit / 30, 4) * 2) + (targetPerHari * 3)` sesuai keputusan
+akhir pemilik proyek. Belum ada `instanceof` di loop koleksi; pemilihan rumus
+sepenuhnya lewat override `hitungPoinDasar()`.
 
 ---
 
