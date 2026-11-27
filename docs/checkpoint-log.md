@@ -64,7 +64,7 @@ dan hasil demo singkat. Jangan menulis klaim yang belum benar-benar berjalan.
 | `b680fda` | `chore: inisialisasi proyek SIMANTAP minggu 10` | struktur, SQL, README, class diagram, pom, roadmap |
 | `d04f480` | `feat: selesaikan checkpoint 1 domain model dan demo CLI` | CP1 versi SIMANTAP (arsip) |
 | `b0fbbc5` | `docs: catat bukti checkpoint 1` | log versi SIMANTAP (arsip) |
-| _diisi_ | `refactor: ganti domain menjadi SIRELA reservasi lapangan` | kode, SQL, dokumen, test SIRELA |
+| `e0e695b` | `refactor: ganti domain menjadi SIRELA reservasi lapangan` | kode, SQL, dokumen, test SIRELA |
 
 ---
 
@@ -90,7 +90,7 @@ dan hasil demo singkat. Jangan menulis klaim yang belum benar-benar berjalan.
 | Test | `mvn test` → **27 test**, 0 gagal, 0 error |
 | Demo CLI | `java -jar target/sirela.jar` → `RUN_EXIT=0`, 10 bagian tampil |
 | Build | `mvn -DskipTests package` → `BUILD_EXIT=0` |
-| Commit | _diisi setelah push_ |
+| Commit | `e0e695b` — `refactor: ganti domain menjadi SIRELA reservasi lapangan` |
 
 ### Rincian Test
 
