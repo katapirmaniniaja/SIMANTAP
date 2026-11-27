@@ -1,115 +1,128 @@
-﻿# Class Diagram SIMANTAP
+﻿# Class Diagram SIRELA
 
-Rancangan awal (Minggu 9) yang diperbarui pada Minggu 10. Diagram sumber ada di
-`docs/class-diagram.mmd`; pratinjau Mermaid dapat dibuka langsung di Visual Studio
-Code (ekstensi Markdown Preview Mermaid Support).
+Rancangan kelas Sistem Informasi Reservasi Lapangan Futsal. Diagram sumber ada
+di `docs/class-diagram.mmd`; pratinjau Mermaid dapat dibuka di Visual Studio Code
+dengan ekstensi Markdown Preview Mermaid Support.
+
+> Catatan: `docs/class-diagram.png` lama sudah dihapus karena masih memakai
+> domain SIMANTAP. Ekspor ulang PNG dari Mermaid setelah diagram ini final.
 
 ```mermaid
 classDiagram
     direction LR
 
-    class Tugas {
+    class Lapangan {
+        -int idLapangan
+        -String nama
+        -JenisLapangan jenis
+        -int tarifPerJam
+        -boolean aktif
+        +getTarifPerJam() int
+        +isAktif() boolean
+    }
+
+    class Pelanggan {
+        -int idPelanggan
+        -String nama
+        -String noHp
+        -String email
+        -TipePelanggan tipe
+        +isMember() boolean
+    }
+
+    class Jadwal {
+        <<interface>>
+        +getLapangan() Lapangan
+        +getTanggal() LocalDate
+        +getJamMulai() LocalTime
+        +getJamSelesai() LocalTime
+        +getDurasiMenit() int
+        +getSumber() String
+        +bentrokDengan(Jadwal lain) boolean
+    }
+
+    class Reservasi {
         <<abstract>>
-        -int idTugas
-        -String judul
-        -String deskripsi
-        -KategoriProduktivitas kategori
-        -Prioritas prioritas
-        -StatusTugas status
-        -int streak
-        +hitungPoinDasar() int
-        +hitungPoin(PoinStrategy strategy) int
-        +getJenisTugas() String
-        +tambahStreak() void
-        +resetStreak() void
-    }
-
-    class TugasBerbatasWaktu {
-        -LocalDateTime deadline
-        -int estimasiMenit
-        +hitungPoinDasar() int
-        +getDeadline() LocalDateTime
-        +sisaWaktu() Duration
-        +isKedaluwarsa() boolean
-    }
-
-    class RutinitasHarian {
-        -int durasiMenit
-        -int targetPerHari
-        +hitungPoinDasar() int
-        +getJenisTugas() String
-        +catatPenyelesaian() void
-    }
-
-    class KategoriProduktivitas {
-        -int idKategori
-        -String namaKategori
-        -String deskripsi
-        -int totalPoin
-        -List~Tugas~ daftarTugas
-        +tambahPoin(int poin) void
-        +hitungTotalPoin(PoinStrategy strategy) int
-    }
-
-    class RiwayatPenyelesaian {
-        -long idRiwayat
-        -Tugas tugas
-        -LocalDateTime waktuSelesai
-        -LocalDateTime batasWaktu
-        -StatusKetepatan statusKetepatan
-        -int poinDasar
-        -int poinBonus
+        -int idReservasi
+        -Pelanggan pelanggan
+        -Lapangan lapangan
+        -LocalDate tanggal
+        -LocalTime jamMulai
+        -LocalTime jamSelesai
+        -StatusReservasi status
         -String catatan
-        +getTotalPoin() int
-        +getDeadline() LocalDateTime
-        +sisaWaktu() Duration
-        +isKedaluwarsa() boolean
+        +hitungTotalBiaya() int
+        +getJenisReservasi() String
+        +konfirmasi() void
+        +selesaikan() void
+        +batalkan() void
     }
 
-    class BatasWaktu {
+    class ReservasiReguler {
+        +hitungTotalBiaya() int
+        +getJenisReservasi() String
+    }
+
+    class ReservasiMember {
+        -int DISKON_PERSEN
+        +hitungTotalBiaya() int
+        +getJenisReservasi() String
+    }
+
+    class BlokirJadwal {
+        -int idBlokir
+        -Lapangan lapangan
+        -LocalDate tanggal
+        -LocalTime jamMulai
+        -LocalTime jamSelesai
+        -String alasan
+    }
+
+    class JadwalComparator {
+        +compare(Jadwal kiri, Jadwal kanan) int
+    }
+
+    class JadwalCollections {
+        <<utility>>
+        +cekTidakBentrok(Jadwal calon, Collection jadwalAktif) void
+        +urutkanJadwal(Collection daftar) List
+        +kelompokkanPerLapangan(Collection daftar) Map
+        +totalPendapatan(Collection daftar) int
+        +filterTanggal(Collection daftar, LocalDate tanggal) List
+    }
+
+    class StrategiBiaya {
         <<interface>>
-        +getDeadline() LocalDateTime
-        +sisaWaktu() Duration
-        +isKedaluwarsa() boolean
-    }
-
-    class PoinStrategy {
-        <<interface>>
-        +hitungBonus(Tugas tugas) int
+        +hitungBiaya(Reservasi reservasi) int
         +getNama() String
     }
 
-    class TanpaBonusStrategy {
-        +hitungBonus(Tugas tugas) int
+    class TarifRegulerStrategy {
+        +hitungBiaya(Reservasi reservasi) int
         +getNama() String
     }
 
-    class BonusStreakStrategy {
-        -int poinPerStreak
-        -int batasBonus
-        +hitungBonus(Tugas tugas) int
+    class DiskonMemberStrategy {
+        +hitungBiaya(Reservasi reservasi) int
         +getNama() String
     }
 
-    class ModeKebutSemalamStrategy {
-        -int bonusTetap
-        +hitungBonus(Tugas tugas) int
-        +getNama() String
-    }
-
-    class SimantapException {
+    class SirelaException {
         <<abstract>>
         -String pesanPengguna
         +getPesanPengguna() String
     }
 
-    class TugasKedaluwarsaException {
-        -LocalDateTime deadline
-        -LocalDateTime waktuSelesai
+    class ValidasiReservasiException {
+        -String namaField
     }
 
-    class ValidasiTugasException {
-        -String namaField
+    class JadwalBentrokException {
+        -LocalDate tanggal
+        -LocalTime mulaiBaru
+        -LocalTime selesaiBaru
+        -LocalTime mulaiLama
+        -LocalTime selesaiLama
     }
 
     class DataTidakDitemukanException {
@@ -117,86 +130,98 @@ classDiagram
         -Object id
     }
 
-    class Prioritas {
+    class JenisLapangan {
         <<enumeration>>
-        RENDAH
-        SEDANG
-        TINGGI
+        SINTETIS
+        RUMPUT
+        VINYL
     }
 
-    class StatusTugas {
+    class TipePelanggan {
         <<enumeration>>
-        BELUM_SELESAI
+        REGULER
+        MEMBER
+    }
+
+    class StatusReservasi {
+        <<enumeration>>
+        MENUNGGU
+        DIKONFIRMASI
         SELESAI
+        DIBATALKAN
     }
 
-    class StatusKetepatan {
-        <<enumeration>>
-        TEPAT_WAKTU
-        TERLAMBAT
-        TANPA_DEADLINE
-    }
+    Reservasi <|-- ReservasiReguler
+    Reservasi <|-- ReservasiMember
 
-    Tugas <|-- TugasBerbatasWaktu
-    Tugas <|-- RutinitasHarian
+    Jadwal <|.. Reservasi
+    Jadwal <|.. BlokirJadwal
 
-    BatasWaktu <|.. TugasBerbatasWaktu
-    BatasWaktu <|.. RiwayatPenyelesaian
+    Lapangan "1" o-- "0..*" Reservasi : dipesan
+    Pelanggan "1" --> "0..*" Reservasi : memesan
+    Lapangan "1" o-- "0..*" BlokirJadwal : diblokir
 
-    KategoriProduktivitas "1" o-- "0..*" Tugas : mengelompokkan
-    Tugas "1" --> "0..*" RiwayatPenyelesaian : dicatat dalam
-    Tugas ..> PoinStrategy : memakai
+    JadwalCollections ..> Jadwal : memeriksa
+    JadwalCollections ..> JadwalComparator : memakai
+    JadwalCollections ..> JadwalBentrokException : melempar
 
-    PoinStrategy <|.. TanpaBonusStrategy
-    PoinStrategy <|.. BonusStreakStrategy
-    PoinStrategy <|.. ModeKebutSemalamStrategy
+    Reservasi ..> StatusReservasi
+    Reservasi --> Pelanggan
+    Reservasi --> Lapangan
+    BlokirJadwal --> Lapangan
+    Lapangan --> JenisLapangan
+    Pelanggan --> TipePelanggan
 
-    SimantapException <|-- TugasKedaluwarsaException
-    SimantapException <|-- ValidasiTugasException
-    SimantapException <|-- DataTidakDitemukanException
+    Reservasi ..> StrategiBiaya : CP4
+    StrategiBiaya <|.. TarifRegulerStrategy
+    StrategiBiaya <|.. DiskonMemberStrategy
 
-    Tugas --> Prioritas
-    Tugas --> StatusTugas
-    RiwayatPenyelesaian --> StatusKetepatan
+    SirelaException <|-- ValidasiReservasiException
+    SirelaException <|-- JadwalBentrokException
+    SirelaException <|-- DataTidakDitemukanException
 ```
 
 ## Penjelasan Relasi
 
 | Relasi | Jenis | Alasan |
 |---|---|---|
-| `KategoriProduktivitas` ke `Tugas` | agregasi `1..0..*` | Kategori mengelompokkan tugas, tetapi tugas tetap bermakna bila kategori diganti. |
-| `Tugas` ke `RiwayatPenyelesaian` | asosiasi `1..0..*` | Satu tugas dapat diselesaikan berulang kali (khususnya rutinitas), dan setiap penyelesaian menghasilkan satu baris riwayat. |
-| `Tugas` ke `PoinStrategy` | dependency | `Tugas` memakai strategi bonus tanpa mengetahui implementasinya. |
-| `SimantapException` ke tiga exception | generalisasi | Memenuhi syarat satu exception induk dengan minimal tiga turunan. |
+| `Reservasi` ke `ReservasiReguler` / `ReservasiMember` | generalisasi | Aturan biaya berbeda, tetapi data dan alur status sama. |
+| `Jadwal` ke `Reservasi` | realisasi | Reservasi menempati slot waktu pada sebuah lapangan. |
+| `Jadwal` ke `BlokirJadwal` | realisasi | Perawatan/acara juga menempati slot dan harus ikut dicek bentrok. |
+| `Lapangan` ke `Reservasi` | agregasi | Lapangan bisa dipesan berkali-kali pada waktu berbeda; reservasi tetap bermakna bila lapangan diganti. |
+| `Pelanggan` ke `Reservasi` | asosiasi | Satu pelanggan dapat membuat banyak reservasi. |
+| `JadwalCollections` ke `Jadwal` | dependency | Pemeriksaan bentrok bekerja pada kontrak interface, bukan kelas konkret. |
+| `Reservasi` ke `StrategiBiaya` | dependency (CP4) | Rencana pemisahan aturan diskon tambahan setelah poin/biaya dasar stabil. |
 
 ## Keputusan Rancangan
 
-1. **`Tugas` abstract** menyimpan state bersama dan memaksa setiap turunan
-   mengimplementasikan `hitungPoinDasar()`. Perhitungan poin berbeda:
-   - `TugasBerbatasWaktu`: mempertimbangkan prioritas dan estimasi menit.
-   - `RutinitasHarian`: mempertimbangkan durasi dan target harian.
-2. **Polimorfisme** terjadi saat loop `for (Tugas t : daftar) t.hitungPoin(strategy)`.
-   Tidak ada `instanceof` di dalam loop.
-3. **`BatasWaktu`** dipasang pada dua kelas yang benar-benar membutuhkannya:
-   `TugasBerbatasWaktu` (deadline aktif) dan `RiwayatPenyelesaian` (snapshot
-   deadline untuk audit keterlambatan). `RutinitasHarian` tidak dipasangi
-   interface ini karena tidak memiliki deadline.
-4. **`RiwayatPenyelesaian` menyimpan `batasWaktu`** agar status tepat waktu dapat
-   dihitung ulang meskipun data tugas berubah di kemudian hari.
-5. **Strategy Pattern** memisahkan variasi bonus (tanpa bonus, bonus streak,
-   mode kebut semalam) dari kelas tugas. Ini mencegah `if/switch` yang terus
-   bertambah saat aturan bonus baru muncul.
-6. **Single Table Inheritance**: `Tugas`, `TugasBerbatasWaktu`, dan
-   `RutinitasHarian` dipetakan ke satu tabel `tugas` dengan diskriminator
-   `jenis_tugas`. Kolom khusus turunan dibuat `NULL` untuk jenis yang tidak
-   memakainya, dan `CHECK` menjaga agar kombinasi kolom tetap valid.
+1. **`Reservasi` abstract** memaksa setiap jenis reservasi mengimplementasikan
+   `hitungTotalBiaya()` dan `getJenisReservasi()`.
+   - `ReservasiReguler`: `durasiMenit / 60 × tarifPerJam`.
+   - `ReservasiMember`: tarif dasar `× 90%`, dengan validasi pelanggan benar-benar
+     bertipe MEMBER.
+2. **Polimorfisme** terjadi di `JadwalCollections.totalPendapatan()`:
+   `reservasi.hitungTotalBiaya()` dipanggil lewat tipe `Reservasi` tanpa
+   `instanceof`.
+3. **Interface `Jadwal`** dipakai dua kelas yang benar-benar relevan:
+   `Reservasi` dan `BlokirJadwal`. Cek bentrok menjadi satu method
+   `bentrokDengan()` yang berlaku untuk keduanya.
+4. **Interval setengah terbuka**: reservasi 19:00–21:00 dan 21:00–22:00 tidak
+   bentrok. Aturan ini diuji unit test sebagai kasus batas.
+5. **Single Table Inheritance**: `Reservasi`, `ReservasiReguler`, dan
+   `ReservasiMember` dipetakan ke satu tabel `reservasi` dengan diskriminator
+   `jenis_reservasi`. `BlokirJadwal` memakai tabel terpisah karena bukan
+   reservasi dan tidak punya pelanggan/biaya.
+6. **Strategy Pattern** (`StrategiBiaya`) baru rencana CP4. Pada CP1 aturan biaya
+   sengaja berada di subclass agar polimorfisme terlihat jelas.
 
 ## Pemetaan ke Tabel
 
 | Kelas | Tabel | Kolom pembeda |
 |---|---|---|
-| `KategoriProduktivitas` | `kategori_produktivitas` | `id_kategori` |
-| `Tugas` | `tugas` | kolom umum |
-| `TugasBerbatasWaktu` | `tugas` | `jenis_tugas = 'BERBATAS_WAKTU'`, `deadline` |
-| `RutinitasHarian` | `tugas` | `jenis_tugas = 'RUTINITAS_HARIAN'`, `durasi_menit`, `target_per_hari` |
-| `RiwayatPenyelesaian` | `riwayat_penyelesaian` | `batas_waktu` sebagai snapshot deadline |
+| `Lapangan` | `lapangan` | `id_lapangan` |
+| `Pelanggan` | `pelanggan` | `id_pelanggan` |
+| `Reservasi` | `reservasi` | kolom umum |
+| `ReservasiReguler` | `reservasi` | `jenis_reservasi = 'REGULER'` |
+| `ReservasiMember` | `reservasi` | `jenis_reservasi = 'MEMBER'` |
+| `BlokirJadwal` | `blokir_jadwal` | `id_blokir` |

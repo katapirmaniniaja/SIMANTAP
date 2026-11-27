@@ -1,6 +1,9 @@
-package com.simantap.exception;
+package com.sirela.exception;
 
-public class DataTidakDitemukanException extends SimantapException {
+/**
+ * Dipakai DAO ketika data yang diminta tidak ada di database.
+ */
+public class DataTidakDitemukanException extends SirelaException {
     private static final long serialVersionUID = 1L;
 
     private final String namaEntitas;
@@ -12,10 +15,12 @@ public class DataTidakDitemukanException extends SimantapException {
         this.namaEntitas = namaEntitas;
         this.id = id;
     }
-    public String getNamaEntitas(){
+
+    public String getNamaEntitas() {
         return namaEntitas;
     }
-    public Object getId(){
+
+    public Object getId() {
         return id;
     }
 }

@@ -1,108 +1,118 @@
 ﻿classDiagram
     direction LR
 
-    class Tugas {
+    class Lapangan {
+        -int idLapangan
+        -String nama
+        -JenisLapangan jenis
+        -int tarifPerJam
+        -boolean aktif
+        +getTarifPerJam() int
+        +isAktif() boolean
+    }
+
+    class Pelanggan {
+        -int idPelanggan
+        -String nama
+        -String noHp
+        -String email
+        -TipePelanggan tipe
+        +isMember() boolean
+    }
+
+    class Jadwal {
+        <<interface>>
+        +getLapangan() Lapangan
+        +getTanggal() LocalDate
+        +getJamMulai() LocalTime
+        +getJamSelesai() LocalTime
+        +getDurasiMenit() int
+        +getSumber() String
+        +bentrokDengan(Jadwal lain) boolean
+    }
+
+    class Reservasi {
         <<abstract>>
-        -int idTugas
-        -String judul
-        -String deskripsi
-        -KategoriProduktivitas kategori
-        -Prioritas prioritas
-        -StatusTugas status
-        -int streak
-        +hitungPoinDasar() int
-        +hitungPoin(PoinStrategy strategy) int
-        +getJenisTugas() String
-        +tambahStreak() void
-        +resetStreak() void
-    }
-
-    class TugasBerbatasWaktu {
-        -LocalDateTime deadline
-        -int estimasiMenit
-        +hitungPoinDasar() int
-        +getDeadline() LocalDateTime
-        +sisaWaktu() Duration
-        +isKedaluwarsa() boolean
-    }
-
-    class RutinitasHarian {
-        -int durasiMenit
-        -int targetPerHari
-        +hitungPoinDasar() int
-        +getJenisTugas() String
-        +catatPenyelesaian() void
-    }
-
-    class KategoriProduktivitas {
-        -int idKategori
-        -String namaKategori
-        -String deskripsi
-        -int totalPoin
-        -List~Tugas~ daftarTugas
-        +tambahPoin(int poin) void
-        +hitungTotalPoin(PoinStrategy strategy) int
-    }
-
-    class RiwayatPenyelesaian {
-        -long idRiwayat
-        -Tugas tugas
-        -LocalDateTime waktuSelesai
-        -LocalDateTime batasWaktu
-        -StatusKetepatan statusKetepatan
-        -int poinDasar
-        -int poinBonus
+        -int idReservasi
+        -Pelanggan pelanggan
+        -Lapangan lapangan
+        -LocalDate tanggal
+        -LocalTime jamMulai
+        -LocalTime jamSelesai
+        -StatusReservasi status
         -String catatan
-        +getTotalPoin() int
-        +getDeadline() LocalDateTime
-        +sisaWaktu() Duration
-        +isKedaluwarsa() boolean
+        +hitungTotalBiaya() int
+        +getJenisReservasi() String
+        +konfirmasi() void
+        +selesaikan() void
+        +batalkan() void
     }
 
-    class BatasWaktu {
+    class ReservasiReguler {
+        +hitungTotalBiaya() int
+        +getJenisReservasi() String
+    }
+
+    class ReservasiMember {
+        -int DISKON_PERSEN
+        +hitungTotalBiaya() int
+        +getJenisReservasi() String
+    }
+
+    class BlokirJadwal {
+        -int idBlokir
+        -Lapangan lapangan
+        -LocalDate tanggal
+        -LocalTime jamMulai
+        -LocalTime jamSelesai
+        -String alasan
+    }
+
+    class JadwalComparator {
+        +compare(Jadwal kiri, Jadwal kanan) int
+    }
+
+    class JadwalCollections {
+        <<utility>>
+        +cekTidakBentrok(Jadwal calon, Collection jadwalAktif) void
+        +urutkanJadwal(Collection daftar) List
+        +kelompokkanPerLapangan(Collection daftar) Map
+        +totalPendapatan(Collection daftar) int
+        +filterTanggal(Collection daftar, LocalDate tanggal) List
+    }
+
+    class StrategiBiaya {
         <<interface>>
-        +getDeadline() LocalDateTime
-        +sisaWaktu() Duration
-        +isKedaluwarsa() boolean
-    }
-
-    class PoinStrategy {
-        <<interface>>
-        +hitungBonus(Tugas tugas) int
+        +hitungBiaya(Reservasi reservasi) int
         +getNama() String
     }
 
-    class TanpaBonusStrategy {
-        +hitungBonus(Tugas tugas) int
+    class TarifRegulerStrategy {
+        +hitungBiaya(Reservasi reservasi) int
         +getNama() String
     }
 
-    class BonusStreakStrategy {
-        -int poinPerStreak
-        -int batasBonus
-        +hitungBonus(Tugas tugas) int
+    class DiskonMemberStrategy {
+        +hitungBiaya(Reservasi reservasi) int
         +getNama() String
     }
 
-    class ModeKebutSemalamStrategy {
-        -int bonusTetap
-        +hitungBonus(Tugas tugas) int
-        +getNama() String
-    }
-
-    class SimantapException {
+    class SirelaException {
         <<abstract>>
         -String pesanPengguna
         +getPesanPengguna() String
     }
 
-    class TugasKedaluwarsaException {
-        -LocalDateTime deadline
-        -LocalDateTime waktuSelesai
+    class ValidasiReservasiException {
+        -String namaField
     }
 
-    class ValidasiTugasException {
-        -String namaField
+    class JadwalBentrokException {
+        -LocalDate tanggal
+        -LocalTime mulaiBaru
+        -LocalTime selesaiBaru
+        -LocalTime mulaiLama
+        -LocalTime selesaiLama
     }
 
     class DataTidakDitemukanException {
@@ -110,44 +120,52 @@
         -Object id
     }
 
-    class Prioritas {
+    class JenisLapangan {
         <<enumeration>>
-        RENDAH
-        SEDANG
-        TINGGI
+        SINTETIS
+        RUMPUT
+        VINYL
     }
 
-    class StatusTugas {
+    class TipePelanggan {
         <<enumeration>>
-        BELUM_SELESAI
+        REGULER
+        MEMBER
+    }
+
+    class StatusReservasi {
+        <<enumeration>>
+        MENUNGGU
+        DIKONFIRMASI
         SELESAI
+        DIBATALKAN
     }
 
-    class StatusKetepatan {
-        <<enumeration>>
-        TEPAT_WAKTU
-        TERLAMBAT
-        TANPA_DEADLINE
-    }
+    Reservasi <|-- ReservasiReguler
+    Reservasi <|-- ReservasiMember
 
-    Tugas <|-- TugasBerbatasWaktu
-    Tugas <|-- RutinitasHarian
+    Jadwal <|.. Reservasi
+    Jadwal <|.. BlokirJadwal
 
-    BatasWaktu <|.. TugasBerbatasWaktu
-    BatasWaktu <|.. RiwayatPenyelesaian
+    Lapangan "1" o-- "0..*" Reservasi : dipesan
+    Pelanggan "1" --> "0..*" Reservasi : memesan
+    Lapangan "1" o-- "0..*" BlokirJadwal : diblokir
 
-    KategoriProduktivitas "1" o-- "0..*" Tugas : mengelompokkan
-    Tugas "1" --> "0..*" RiwayatPenyelesaian : dicatat dalam
-    Tugas ..> PoinStrategy : memakai
+    JadwalCollections ..> Jadwal : memeriksa
+    JadwalCollections ..> JadwalComparator : memakai
+    JadwalCollections ..> JadwalBentrokException : melempar
 
-    PoinStrategy <|.. TanpaBonusStrategy
-    PoinStrategy <|.. BonusStreakStrategy
-    PoinStrategy <|.. ModeKebutSemalamStrategy
+    Reservasi ..> StatusReservasi
+    Reservasi --> Pelanggan
+    Reservasi --> Lapangan
+    BlokirJadwal --> Lapangan
+    Lapangan --> JenisLapangan
+    Pelanggan --> TipePelanggan
 
-    SimantapException <|-- TugasKedaluwarsaException
-    SimantapException <|-- ValidasiTugasException
-    SimantapException <|-- DataTidakDitemukanException
+    Reservasi ..> StrategiBiaya : CP4
+    StrategiBiaya <|.. TarifRegulerStrategy
+    StrategiBiaya <|.. DiskonMemberStrategy
 
-    Tugas --> Prioritas
-    Tugas --> StatusTugas
-    RiwayatPenyelesaian --> StatusKetepatan
+    SirelaException <|-- ValidasiReservasiException
+    SirelaException <|-- JadwalBentrokException
+    SirelaException <|-- DataTidakDitemukanException

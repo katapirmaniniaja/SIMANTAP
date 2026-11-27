@@ -1,27 +1,33 @@
-# Log Checkpoint SIMANTAP
+# Log Checkpoint SIRELA
 
 Dokumen ini mencatat bukti progres setiap checkpoint. Isi tanggal, commit hash,
 dan hasil demo singkat. Jangan menulis klaim yang belum benar-benar berjalan.
+
+> **Catatan pivot:** sampai 20 November 2026 proyek ini bernama SIMANTAP
+> (manajemen tugas dan produktivitas). Karena tema belum dikumpulkan ke dosen,
+> pada 27 November 2026 domain diganti menjadi **SIRELA — Sistem Informasi
+> Reservasi Lapangan Futsal**. Repositori dan riwayat Git tetap sama; kode,
+> SQL, dan dokumen lama diganti. Commit lama tetap ada sebagai jejak proses.
 
 ---
 
 ## Minggu 10 — Fondasi & Administrasi
 
-**Tanggal:** 7–8 November 2026
+**Tanggal:** 7–8 November 2026, diperbarui 27 November 2026
 **Fokus:** administrasi, repositori, class diagram, skema database
 **Checkpoint berikutnya:** Minggu 11 — OOP inti (CP1)
 
 ### Checklist
 
-- [ ] Judul proyek tercatat di spreadsheet kelas
+- [ ] Judul proyek tercatat di spreadsheet kelas (menunggu persetujuan tema baru)
 - [ ] Class diagram diunggah ke e-learning/sianakdara
 - [x] Repositori Git lokal dibuat
 - [x] `.gitignore` mencegah `target/`, IDE, dan `db.properties` masuk repo
 - [x] Struktur package MVC dibuat
-- [x] Skema SQL tiga tabel + view + data contoh dibuat
+- [x] Skema SQL empat tabel + view + data contoh dibuat
 - [x] SQL dijalankan di MySQL 8.4.3 Laragon
 - [x] Constraint `CHECK` diuji: kombinasi kolom tidak valid ditolak
-- [x] README kerangka lima bagian dibuat
+- [x] README lima bagian dibuat
 - [x] `pom.xml` dengan Java 17, Connector/J, dan JUnit 5 dibuat
 - [x] Remote GitHub ditambahkan dan commit pertama di-push
 - [ ] Tautan repositori dicatat di spreadsheet/e-learning
@@ -32,89 +38,101 @@ dan hasil demo singkat. Jangan menulis klaim yang belum benar-benar berjalan.
 
 | Item | Hasil |
 |---|---|
-| Database | `simantap` dibuat |
-| Tabel | `kategori_produktivitas`, `tugas`, `riwayat_penyelesaian` |
-| View | `v_rekap_mingguan` |
-| Data contoh | 3 kategori, 4 tugas |
-| Uji constraint | `INSERT` tugas berbatas waktu tanpa deadline ditolak (`ERROR 3819`) |
-| Uji transaksi | Insert riwayat + update status + update poin berhasil, lalu `ROLLBACK` mengembalikan ketiganya ke kondisi awal |
-| Build | Maven 3.9.11, `mvn -DskipTests package` berhasil (JAR masih placeholder sampai kode Java dibuat) |
+| Database | `sirela` dibuat |
+| Tabel | `lapangan`, `pelanggan`, `reservasi`, `blokir_jadwal` |
+| View | `v_jadwal_harian` (reservasi aktif + blokir) |
+| Data contoh | 3 lapangan, 3 pelanggan, 4 reservasi, 1 blokir |
+| Uji constraint | `INSERT` dengan `jam_selesai <= jam_mulai` ditolak (`ERROR 3819`, `chk_reservasi_jam`) |
+| Uji transaksi | Insert reservasi + blokir, lalu `ROLLBACK`: reservasi 5 → 4, blokir tetap 1 |
+| Uji query bentrok | Slot 20:00–22:00 pada Lapangan A menghasilkan 2 bentrok; slot bersambung 17:00–19:00 menghasilkan 0 |
+| Build | Maven 3.9.11, `mvn -DskipTests package` berhasil (`target/sirela.jar`) |
 | Versi MySQL | 8.4.3 |
 
 ### Catatan
 
-- Server MySQL Laragon sempat tidak berjalan; dinyalakan manual untuk validasi.
-- Kolom `batas_waktu` ditambahkan ke `riwayat_penyelesaian` agar
-  `RiwayatPenyelesaian` dapat mengimplementasikan interface `BatasWaktu` secara
-  bermakna (snapshot deadline untuk audit keterlambatan).
-- Pekerjaan yang belum bisa diselesaikan dari sisi teknis: pengisian
-  spreadsheet, unggah class diagram, dan pembuatan repo GitHub (butuh akun).
+- Server MySQL Laragon dinyalakan manual untuk validasi.
+- Kolom `jam_mulai` dan `jam_selesai` memakai tipe `TIME`, tanggal memakai
+  `DATE`, sehingga tidak ada konversi zona waktu yang rumit.
+- `total_biaya` dihitung di Java lalu disimpan sebagai snapshot saat transaksi.
+  Aturan bisnis tetap satu sumber, tidak diduplikasi di SQL.
+- Skema lama SIMANTAP dihapus dari repo; salinannya tetap ada di riwayat Git.
 
 ### Commit
 
 | Hash | Pesan | Isi |
 |---|---|---|
 | `b680fda` | `chore: inisialisasi proyek SIMANTAP minggu 10` | struktur, SQL, README, class diagram, pom, roadmap |
+| `d04f480` | `feat: selesaikan checkpoint 1 domain model dan demo CLI` | CP1 versi SIMANTAP (arsip) |
+| `b0fbbc5` | `docs: catat bukti checkpoint 1` | log versi SIMANTAP (arsip) |
+| _diisi_ | `refactor: ganti domain menjadi SIRELA reservasi lapangan` | kode, SQL, dokumen, test SIRELA |
 
 ---
 
-## Minggu 11 — Checkpoint 1
+## Minggu 11 — Checkpoint 1: OOP Inti
 
-**Tanggal:** 9–15 November 2026 (diselesaikan 18 November 2026)
+**Tanggal:** 9–15 November 2026 (domain SIRELA selesai 27 November 2026)
 **Fokus:** abstract class, turunan, interface, collection, exception, unit test
 
 ### Checklist
 
-- [x] `Tugas` abstract + dua turunan
-- [x] Interface `BatasWaktu` dipakai dua kelas
-- [x] `List<Tugas>` + `Map<Kategori, List<Tugas>>`
-- [x] Comparator/lambda deadline
-- [x] `SimantapException` + tiga turunan
+- [x] `Reservasi` abstract + dua turunan (`Reguler`, `Member`)
+- [x] Interface `Jadwal` dipakai dua kelas (`Reservasi`, `BlokirJadwal`)
+- [x] `List<Reservasi>` + `Map<Lapangan, List<Reservasi>>`
+- [x] Comparator/lambda jadwal
+- [x] `SirelaException` + tiga turunan
 - [x] Demo CLI tanpa GUI dan tanpa database
-- [x] Minimal 4 unit test lulus
+- [x] Minimal 5 unit test lulus
 
 ### Bukti
 
 | Item | Hasil |
 |---|---|
-| Test | `mvn test` → 20 test, 0 gagal, 0 error (Surefire) |
-| Demo CLI | `java -jar target/simantap.jar` → `RUN_EXIT=0`, seluruh 8 bagian demo tampil |
+| Test | `mvn test` → **27 test**, 0 gagal, 0 error |
+| Demo CLI | `java -jar target/sirela.jar` → `RUN_EXIT=0`, 10 bagian tampil |
 | Build | `mvn -DskipTests package` → `BUILD_EXIT=0` |
-| Commit | `d04f480` — `feat: selesaikan checkpoint 1 domain model dan demo CLI` |
+| Commit | _diisi setelah push_ |
 
-### Rincian yang Dikerjakan
+### Rincian Test
+
+| File | Jumlah | Cakupan |
+|---|---|---|
+| `ReservasiTest` | 11 | biaya reguler/member, diskon, validasi jam/lapangan/tanggal, alur status, pembatalan |
+| `JadwalTest` | 8 | irisan, jam mulai sama, bersambung, containment, beda lapangan/tanggal, blokir, durasi |
+| `JadwalCollectionsTest` | 8 | cek bentrok, pengecualian diri sendiri, sorting, grouping, pendapatan, filter, jadwal aktif |
+
+### Rincian Komponen
 
 | Komponen | Keterangan |
 |---|---|
-| `Tugas` | abstract class, validasi constructor, `hitungPoin()` polimorfik, `selesaikan()`, `bukaKembali()`, daftar riwayat |
-| `TugasBerbatasWaktu` | turunan + `implements BatasWaktu`, rumus prioritas & estimasi, hook deadline |
-| `RutinitasHarian` | turunan tanpa `BatasWaktu`, rumus durasi & target |
-| `RiwayatPenyelesaian` | `implements BatasWaktu`, snapshot deadline, status ketepatan, poin dasar + bonus |
-| `StatusKetepatan` | enum `TEPAT_WAKTU`, `TERLAMBAT`, `TANPA_DEADLINE` |
-| `TugasComparator` | Comparator deadline, tugas tanpa deadline di akhir |
-| `TugasCollections` | sorting, grouping `Map`, total poin, filter kedaluwarsa |
-| Exception | `SimantapException` + `ValidasiTugasException`, `TugasKedaluwarsaException`, `DataTidakDitemukanException` |
-| Demo | `DemoCheckpoint1` dan `App` (entry point JAR) |
-| Test | `TugasTest` (11), `RiwayatPenyelesaianTest` (4), `TugasCollectionsTest` (5) |
+| `Reservasi` | abstract, implementasi `Jadwal`, validasi, transisi status, `hitungTarifDasar()` |
+| `ReservasiReguler` | total = tarif × durasi |
+| `ReservasiMember` | total = tarif × durasi × 90%, wajib pelanggan MEMBER |
+| `BlokirJadwal` | implementasi kedua `Jadwal`, untuk perawatan/acara |
+| `Lapangan`, `Pelanggan` | data master + enum jenis/tipe |
+| `JadwalComparator` | urut tanggal → jam mulai → nama lapangan |
+| `JadwalCollections` | cek bentrok, sorting, grouping, total pendapatan, filter |
+| `SirelaException` | induk + `ValidasiReservasiException`, `JadwalBentrokException`, `DataTidakDitemukanException` |
+| `DemoCheckpoint1` | demo polimorfisme, interface, bentrok, batas bersambung, status, exception |
+| `App` | entry point JAR (`com.sirela.App`) |
 
-**Catatan:** rumus `RutinitasHarian` yang dipakai adalah
-`10 + (min(durasiMenit / 30, 4) * 2) + (targetPerHari * 3)` sesuai keputusan
-akhir pemilik proyek. Belum ada `instanceof` di loop koleksi; pemilihan rumus
-sepenuhnya lewat override `hitungPoinDasar()`.
+**Catatan:** tidak ada `instanceof` di loop koleksi. Pemeriksaan bentrok bekerja
+pada interface `Jadwal`, dan perhitungan biaya bekerja lewat override
+`hitungTotalBiaya()`. Aturan interval memakai setengah terbuka, sehingga
+19:00–21:00 dan 21:00–22:00 tidak dianggap bentrok.
 
 ---
 
 ## Minggu 12 — Checkpoint 2
 
-**Tanggal:** 16–22 November 2026
+**Tanggal:** 28–29 November 2026
 **Fokus:** JDBC, DAO, PreparedStatement, transaksi
 
 ### Checklist
 
 - [ ] `DatabaseConnection`
-- [ ] CRUD kategori, tugas, riwayat
-- [ ] `TugasMapper` polimorfik
-- [ ] Transaksi penyelesaian + rollback
+- [ ] CRUD lapangan, pelanggan, reservasi, blokir
+- [ ] `ReservasiMapper` polimorfik
+- [ ] Transaksi pembuatan reservasi + rollback
 - [ ] Data bertahan setelah aplikasi ditutup
 
 ### Bukti
@@ -129,16 +147,16 @@ sepenuhnya lewat override `hitungPoinDasar()`.
 
 ## Minggu 13 — Checkpoint 3
 
-**Tanggal:** 23–29 November 2026
+**Tanggal:** 30 November–1 Desember 2026
 **Fokus:** Swing, controller, validasi, end-to-end
 
 ### Checklist
 
-- [ ] `MainFrame` + panel tugas/kategori/riwayat
+- [ ] `MainFrame` + panel lapangan/pelanggan/reservasi/jadwal
 - [ ] CRUD lewat GUI
 - [ ] Sorting dan filter
-- [ ] Exception deadline ditangkap dan ditampilkan
-- [ ] Poin kategori ter-refresh
+- [ ] Exception bentrok ditangkap dan ditampilkan
+- [ ] Status dan total biaya ter-refresh
 
 ### Bukti
 
@@ -152,7 +170,7 @@ sepenuhnya lewat override `hitungPoinDasar()`.
 
 ## Minggu 14 — Checkpoint 4
 
-**Tanggal:** 30 November–6 Desember 2026
+**Tanggal:** 2–4 Desember 2026
 **Fokus:** Strategy, SwingWorker CSV, JUnit, JAR, dokumentasi
 
 ### Checklist

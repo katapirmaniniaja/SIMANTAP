@@ -8,8 +8,8 @@
     <groupId>com.simantap</groupId>
     <artifactId>simantap</artifactId>
     <version>1.0.0-SNAPSHOT</version>
-    <name>SIMANTAP</name>
-    <description>Sistem Informasi Manajemen Tugas dan Produktivitas Harian</description>
+    <name>SIRELA</name>
+    <description>Sistem Informasi Reservasi Lapangan Futsal</description>
 
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
@@ -34,7 +34,7 @@
     </dependencies>
 
     <build>
-        <finalName>simantap</finalName>
+        <finalName>sirela</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -62,7 +62,7 @@
                             <createDependencyReducedPom>false</createDependencyReducedPom>
                             <transformers>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>com.simantap.App</mainClass>
+                                    <mainClass>com.sirela.App</mainClass>
                                 </transformer>
                             </transformers>
                         </configuration>
