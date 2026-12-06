@@ -31,17 +31,17 @@ DROP TABLE IF EXISTS lapangan;
 -- 1. LAPANGAN
 --    Kelas domain: Lapangan
 -- ----------------------------------------------------------------------------
-CREATE TABLE lapangan (
-    id_lapangan     INT UNSIGNED    NOT NULL AUTO_INCREMENT,
-    nama            VARCHAR(80)     NOT NULL,
-    jenis           ENUM('SINTETIS', 'RUMPUT', 'VINYL') NOT NULL,
-    tarif_per_jam   INT UNSIGNED    NOT NULL,
-    aktif           BOOLEAN         NOT NULL DEFAULT TRUE,
+    CREATE TABLE lapangan (
+        id_lapangan     INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+        nama            VARCHAR(80)     NOT NULL,
+        jenis           ENUM('SINTETIS', 'RUMPUT', 'VINYL') NOT NULL,
+        tarif_per_jam   INT UNSIGNED    NOT NULL,
+        aktif           BOOLEAN         NOT NULL DEFAULT TRUE,
 
-    PRIMARY KEY (id_lapangan),
-    CONSTRAINT uq_lapangan_nama UNIQUE (nama),
-    CONSTRAINT chk_lapangan_tarif CHECK (tarif_per_jam > 0)
-) ENGINE = InnoDB;
+        PRIMARY KEY (id_lapangan),
+        CONSTRAINT uq_lapangan_nama UNIQUE (nama),
+        CONSTRAINT chk_lapangan_tarif CHECK (tarif_per_jam > 0)
+    ) ENGINE = InnoDB;
 
 -- ----------------------------------------------------------------------------
 -- 2. PELANGGAN
