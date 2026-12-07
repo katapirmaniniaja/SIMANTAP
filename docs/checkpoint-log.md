@@ -124,24 +124,60 @@ pada interface `Jadwal`, dan perhitungan biaya bekerja lewat override
 
 ## Minggu 12 — Checkpoint 2
 
-**Tanggal:** 28–29 November 2026
-**Fokus:** JDBC, DAO, PreparedStatement, transaksi
+**Tanggal:** 28 November–7 Desember 2026
+**Fokus:** JDBC, DAO, PreparedStatement, transaksi, integration test
 
 ### Checklist
 
-- [ ] `DatabaseConnection`
-- [ ] CRUD lapangan, pelanggan, reservasi, blokir
-- [ ] `ReservasiMapper` polimorfik
-- [ ] Transaksi pembuatan reservasi + rollback
-- [ ] Data bertahan setelah aplikasi ditutup
+- [x] `DatabaseConnection` membaca `src/main/resources/db.properties`
+- [x] CRUD lapangan, pelanggan, reservasi, blokir
+- [x] Mapping polimorfik `ResultSet` → `ReservasiReguler` / `ReservasiMember`
+- [x] Semua query memakai `PreparedStatement`
+- [x] Transaksi pembuatan reservasi + cek bentrok + rollback
+- [x] Integration test DAO (4 kasus)
+- [x] Filter reservasi per lapangan/status dan update blokir
+- [x] Data bertahan setelah proses aplikasi ditutup
+- [ ] Commit CP2
 
 ### Bukti
 
 | Item | Hasil |
 |---|---|
-| CRUD | _diisi_ |
-| Transaksi | _diisi_ |
-| Commit | _diisi_ |
+| Koneksi | `DatabaseConnectionTest` → `MySQL`, katalog `sirela` |
+| Test | `mvn test` → **32 test**, 0 gagal, 0 error (28 CP1 + 4 DAO) |
+| Transaksi — slot kosong | Reservasi 10:00–12:00 tersimpan, `total_biaya = 200000` |
+| Transaksi — bentrok | Reservasi 11:00–13:00 ditolak `JadwalBentrokException`; jumlah baris tetap |
+| Transaksi — bersambung | Reservasi 12:00–13:00 diterima (interval setengah terbuka) |
+| Transaksi — blokir | Reservasi 09:00–11:00 vs blokir 08:00–10:00 ditolak |
+| Snapshot harga member | 2 jam × Rp100.000 × 90% = Rp180.000 tersimpan di kolom `total_biaya` |
+| Idempotensi test | `ReservasiDAOTest` dijalankan dua kali berturut-turut, keduanya lulus |
+| Filter reservasi | `getReservasiByLapangan(1)` → 2 baris, semuanya lapangan 1; `getReservasiByStatus(MENUNGGU)` → 2 baris, semuanya MENUNGGU |
+| CRUD blokir | insert → update jam 07:00–08:00 menjadi 07:30–09:00 + alasan baru → delete, sisa 0 |
+| Build akhir | `mvn clean test` → **32 test**, BUILD SUCCESS |
+| Kebersihan data | Setelah dua run: reservasi 4, blokir 1, lapangan 3, pelanggan 3 (sama dengan seed) |
+| Commit | _diisi setelah commit_ |
+
+### Komponen
+
+| Komponen | Keterangan |
+|---|---|
+| `DatabaseConnection` | Utility statis, memuat properti sekali, `DriverManager.getConnection()` |
+| `LapanganDAOImpl` | CRUD + filter jenis, generated key |
+| `PelangganDAOImpl` | CRUD + filter tipe + cari nama |
+| `ReservasiDAOImpl` | CRUD, filter tanggal/pelanggan/lapangan/status, `buatReservasi` transaksional |
+| `BlokirJadwalDAOImpl` | Insert, delete, list, filter tanggal |
+| `ResultSet` mapping | `switch (jenis_reservasi)` → subclass yang tepat |
+| `DatabaseException` | Membungkus `SQLException` menjadi `SirelaException` |
+
+### Catatan
+
+- Pengecekan bentrok dilakukan di dalam transaksi yang sama dengan insert,
+  memakai koneksi yang sama (`autoCommit(false)` → `commit`/`rollback`).
+- Batasan yang diketahui: `SELECT` pengecekan belum memakai `FOR UPDATE`,
+  sehingga dua proses bersamaan secara teori bisa lolos cek. Untuk aplikasi
+  admin satu pengguna ini diterima dan dicatat sebagai batasan.
+- `total_biaya` dihitung di Java lalu disimpan sebagai snapshot, sehingga
+  perubahan tarif di kemudian hari tidak mengubah nilai reservasi lama.
 
 ---
 

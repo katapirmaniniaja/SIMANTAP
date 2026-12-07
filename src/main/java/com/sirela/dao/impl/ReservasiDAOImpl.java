@@ -14,7 +14,7 @@ import com.sirela.model.ReservasiMember;
 import com.sirela.model.ReservasiReguler;
 import com.sirela.model.StatusReservasi;
 import com.sirela.model.TipePelanggan;
-
+import com.sirela.exception.JadwalBentrokException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -54,35 +54,57 @@ public class ReservasiDAOImpl implements ReservasiDAO {
     private static final String SQL_SELECT_BY_PELANGGAN =
             SQL_SELECT_BASE + "WHERE r.id_pelanggan = ? "
                     + "ORDER BY r.tanggal, r.jam_mulai, r.id_reservasi";
-
+        private static final String SQL_SELECT_BY_LAPANGAN =
+            SQL_SELECT_BASE + "WHERE r.id_lapangan = ? "
+                + "ORDER BY r.tanggal, r.jam_mulai, r.id_reservasi";
+        private static final String SQL_SELECT_BY_STATUS =
+            SQL_SELECT_BASE + "WHERE r.status = ? "
+                + "ORDER BY r.tanggal, r.jam_mulai, r.id_reservasi";
+    private static final String SQL_CEK_BENTROK =
+        "SELECT jam_mulai, jam_selesai FROM reservasi "
+                + "WHERE id_lapangan = ? AND tanggal = ? "
+                + "AND status <> 'DIBATALKAN' "
+                + "AND jam_mulai < ? AND jam_selesai > ? "
+                + "UNION ALL "
+                + "SELECT jam_mulai, jam_selesai FROM blokir_jadwal "
+                + "WHERE id_lapangan = ? AND tanggal = ? "
+                + "AND jam_mulai < ? AND jam_selesai > ? "
+                + "LIMIT 1";
+                
+    
     @Override
     public void insertReservasi(Reservasi reservasi) throws SirelaException {
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement preparedStatement =
-                     connection.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
-
-            preparedStatement.setInt(1, reservasi.getPelanggan().getIdPelanggan());
-            preparedStatement.setInt(2, reservasi.getLapangan().getIdLapangan());
-            preparedStatement.setDate(3, java.sql.Date.valueOf(reservasi.getTanggal()));
-            preparedStatement.setTime(4, java.sql.Time.valueOf(reservasi.getJamMulai()));
-            preparedStatement.setTime(5, java.sql.Time.valueOf(reservasi.getJamSelesai()));
-            preparedStatement.setString(6, reservasi.getJenisReservasi());
-            preparedStatement.setString(7, reservasi.getStatus().name());
-            preparedStatement.setInt(8, reservasi.hitungTotalBiaya());
-            preparedStatement.setString(9, reservasi.getCatatan());
-            preparedStatement.executeUpdate();
-
-            try (ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
-                if (generatedKeys.next()) {
-                    reservasi.setIdReservasi(generatedKeys.getInt(1));
-                } else {
-                    throw new DatabaseException("Gagal mendapatkan ID reservasi yang dihasilkan.", null);
-                }
-            }
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            simpan(connection, reservasi);
         } catch (SQLException e) {
             throw new DatabaseException("Gagal menambahkan reservasi ke database.", e);
         }
     }
+    private void simpan(Connection connection, Reservasi reservasi)
+        throws SQLException, SirelaException {
+    try (PreparedStatement preparedStatement =
+                 connection.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
+
+        preparedStatement.setInt(1, reservasi.getPelanggan().getIdPelanggan());
+        preparedStatement.setInt(2, reservasi.getLapangan().getIdLapangan());
+        preparedStatement.setDate(3, java.sql.Date.valueOf(reservasi.getTanggal()));
+        preparedStatement.setTime(4, java.sql.Time.valueOf(reservasi.getJamMulai()));
+        preparedStatement.setTime(5, java.sql.Time.valueOf(reservasi.getJamSelesai()));
+        preparedStatement.setString(6, reservasi.getJenisReservasi());
+        preparedStatement.setString(7, reservasi.getStatus().name());
+        preparedStatement.setInt(8, reservasi.hitungTotalBiaya());
+        preparedStatement.setString(9, reservasi.getCatatan());
+        preparedStatement.executeUpdate();
+
+        try (ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
+            if (generatedKeys.next()) {
+                reservasi.setIdReservasi(generatedKeys.getInt(1));
+            } else {
+                throw new DatabaseException("Gagal mendapatkan ID reservasi yang dihasilkan.", null);
+            }
+        }
+    }
+}
 
     @Override
     public void updateReservasi(Reservasi reservasi) throws SirelaException {
@@ -178,6 +200,42 @@ public class ReservasiDAOImpl implements ReservasiDAO {
         return daftarReservasi;
     }
 
+    @Override
+    public List<Reservasi> getReservasiByLapangan(int idLapangan) throws SirelaException {
+        List<Reservasi> daftarReservasi = new ArrayList<>();
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(SQL_SELECT_BY_LAPANGAN)) {
+
+            preparedStatement.setInt(1, idLapangan);
+            try (ResultSet rs = preparedStatement.executeQuery()) {
+                while (rs.next()) {
+                    daftarReservasi.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Gagal memuat reservasi berdasarkan lapangan.", e);
+        }
+        return daftarReservasi;
+    }
+
+    @Override
+    public List<Reservasi> getReservasiByStatus(StatusReservasi status) throws SirelaException {
+        List<Reservasi> daftarReservasi = new ArrayList<>();
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(SQL_SELECT_BY_STATUS)) {
+
+            preparedStatement.setString(1, status.name());
+            try (ResultSet rs = preparedStatement.executeQuery()) {
+                while (rs.next()) {
+                    daftarReservasi.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Gagal memuat reservasi berdasarkan status.", e);
+        }
+        return daftarReservasi;
+    }
+
     private Reservasi mapRow(ResultSet rs) throws SQLException, ValidasiReservasiException {
         Pelanggan pelanggan = new Pelanggan(
                 rs.getInt("id_pelanggan"),
@@ -224,5 +282,49 @@ public class ReservasiDAOImpl implements ReservasiDAO {
         reservasi.setIdReservasi(rs.getInt("id_reservasi"));
         reservasi.setStatus(StatusReservasi.valueOf(rs.getString("status")));
         return reservasi;
+    }
+@Override
+public void buatReservasi(Reservasi reservasi) throws SirelaException {
+    try (Connection connection = DatabaseConnection.getConnection()) {
+        connection.setAutoCommit(false);
+        try {
+            cekBentrok(connection, reservasi);
+            simpan(connection, reservasi);
+            connection.commit();
+        } catch (SirelaException | SQLException e) {
+            connection.rollback();
+            throw e;
+        } finally {
+            connection.setAutoCommit(true);
+        }
+    } catch (SQLException e) {
+        throw new DatabaseException("Gagal menyimpan reservasi.", e);
+        }
+    }
+    private void cekBentrok(Connection connection, Reservasi reservasi)
+        throws SQLException, SirelaException {
+    try (PreparedStatement preparedStatement =
+                 connection.prepareStatement(SQL_CEK_BENTROK)) {
+
+        preparedStatement.setInt(1, reservasi.getLapangan().getIdLapangan());
+        preparedStatement.setDate(2, java.sql.Date.valueOf(reservasi.getTanggal()));
+        preparedStatement.setTime(3, java.sql.Time.valueOf(reservasi.getJamSelesai()));
+        preparedStatement.setTime(4, java.sql.Time.valueOf(reservasi.getJamMulai()));
+        preparedStatement.setInt(5, reservasi.getLapangan().getIdLapangan());
+        preparedStatement.setDate(6, java.sql.Date.valueOf(reservasi.getTanggal()));
+        preparedStatement.setTime(7, java.sql.Time.valueOf(reservasi.getJamSelesai()));
+        preparedStatement.setTime(8, java.sql.Time.valueOf(reservasi.getJamMulai()));
+
+        try (ResultSet rs = preparedStatement.executeQuery()) {
+            if (rs.next()) {
+                throw new JadwalBentrokException(
+                        reservasi.getTanggal(),
+                        reservasi.getJamMulai(),
+                        reservasi.getJamSelesai(),
+                        rs.getTime("jam_mulai").toLocalTime(),
+                        rs.getTime("jam_selesai").toLocalTime());
+                }
+            }
+        }
     }
 }

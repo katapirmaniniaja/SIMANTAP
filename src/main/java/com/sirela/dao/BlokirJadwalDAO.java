@@ -14,4 +14,6 @@ public interface BlokirJadwalDAO {
     List<BlokirJadwal> getAllBlokirJadwal() throws SirelaException;
 
     List<BlokirJadwal> getBlokirJadwalByTanggal(LocalDate tanggal) throws SirelaException;
+
+    void updateBlokirJadwal(BlokirJadwal blokirJadwal) throws SirelaException;
 }

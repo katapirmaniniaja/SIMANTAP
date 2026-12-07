@@ -46,7 +46,7 @@ perhitungan biaya dasar lulus unit test.
 |---|---|---|---|---|
 | 10 | 7–8 Nov | Administrasi, repo, SQL, class diagram | Link repo + commit pertama | Selesai (SQL diperbarui 27 Nov) |
 | 11 | 9–15 Nov | OOP inti, collection, exception, unit test | Demo CLI + 27 test lulus | **Selesai 27 Nov** |
-| 12 | 28–29 Nov | JDBC DAO, CRUD, transaksi reservasi | CRUD via CLI, data persist | Berikutnya |
+| 12 | 28–29 Nov | JDBC DAO, CRUD, transaksi reservasi | 32 test lulus, rollback terbukti, data seed utuh | **Selesai** |
 | 13 | 30 Nov–1 Des | Swing, controller, validasi, end-to-end | Aplikasi admin berjalan | Rencana |
 | 14 | 2–4 Des | Strategy, SwingWorker CSV, JUnit, JAR | 5+ test, CSV, JAR, release | Rencana |
 | 15 | 7–13 Des | Showcase & demo | 5 screenshot, video, presentasi | Rencana |
@@ -86,17 +86,18 @@ perhitungan biaya dasar lulus unit test.
 **Tujuan:** data benar-benar tersimpan di MySQL dan bertahan setelah aplikasi
 ditutup.
 
-- [ ] `db.properties` + `DatabaseConnection` (utility/Singleton, tanpa hardcode password).
-- [ ] `LapanganDAO` + impl: CRUD + `findAktif`.
-- [ ] `PelangganDAO` + impl: CRUD + cari berdasarkan no. HP.
-- [ ] `ReservasiDAO` + impl: CRUD, filter tanggal/lapangan/status.
-- [ ] `BlokirJadwalDAO` + impl: CRUD.
-- [ ] `ReservasiMapper`: `ResultSet` → objek polimorfik berdasarkan `jenis_reservasi`.
-- [ ] Semua query memakai `PreparedStatement`.
-- [ ] Transaksi pembuatan reservasi: cek bentrok + insert dalam satu
+- [x] `db.properties` + `DatabaseConnection` (utility statis, tanpa hardcode password).
+- [x] `LapanganDAO` + impl: CRUD + filter jenis.
+- [x] `PelangganDAO` + impl: CRUD + cari berdasarkan nama.
+- [x] `ReservasiDAO` + impl: CRUD, filter tanggal/pelanggan/lapangan/status.
+- [x] `BlokirJadwalDAO` + impl: CRUD lengkap (insert, update, delete, list, filter tanggal).
+- [x] `ReservasiMapper`: `ResultSet` → objek polimorfik berdasarkan `jenis_reservasi`.
+- [x] Semua query memakai `PreparedStatement`.
+- [x] Transaksi pembuatan reservasi: cek bentrok + insert dalam satu
       `Connection` dengan `autoCommit(false)`; `rollback` bila gagal.
-- [ ] Uji manual: tambah → tutup aplikasi → buka lagi → data masih ada.
-- [ ] Perbarui README: cara setup database dan koneksi.
+- [x] Uji persistensi: data tetap ada setelah proses JVM ditutup (dibuktikan
+      lewat uji manual dan integration test).
+- [x] Perbarui README: cara setup database dan koneksi.
 
 **Definition of Done:** CRUD berjalan lewat kode, transaksi tidak meninggalkan
 data setengah jadi, exception SQL dibungkus menjadi `SirelaException`.

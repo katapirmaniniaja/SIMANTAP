@@ -24,6 +24,9 @@ public class BlokirJadwalDAOImpl implements BlokirJadwalDAO {
     private static final String SQL_INSERT =
             "INSERT INTO blokir_jadwal (id_lapangan, tanggal, jam_mulai, jam_selesai, alasan) "
                     + "VALUES (?, ?, ?, ?, ?)";
+    private static final String SQL_UPDATE =
+            "UPDATE blokir_jadwal SET id_lapangan = ?, tanggal = ?, jam_mulai = ?, "
+                    + "jam_selesai = ?, alasan = ? WHERE id_blokir = ?";
     private static final String SQL_DELETE =
             "DELETE FROM blokir_jadwal WHERE id_blokir = ?";
     private static final String SQL_SELECT_ALL =
@@ -61,6 +64,27 @@ public class BlokirJadwalDAOImpl implements BlokirJadwalDAO {
             }
         } catch (SQLException e) {
             throw new DatabaseException("Gagal menambahkan blokir jadwal ke database.", e);
+        }
+    }
+
+    @Override
+    public void updateBlokirJadwal(BlokirJadwal blokirJadwal) throws SirelaException {
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(SQL_UPDATE)) {
+
+            preparedStatement.setInt(1, blokirJadwal.getLapangan().getIdLapangan());
+            preparedStatement.setDate(2, java.sql.Date.valueOf(blokirJadwal.getTanggal()));
+            preparedStatement.setTime(3, java.sql.Time.valueOf(blokirJadwal.getJamMulai()));
+            preparedStatement.setTime(4, java.sql.Time.valueOf(blokirJadwal.getJamSelesai()));
+            preparedStatement.setString(5, blokirJadwal.getAlasan());
+            preparedStatement.setInt(6, blokirJadwal.getIdBlokir());
+
+            int rows = preparedStatement.executeUpdate();
+            if (rows == 0) {
+                throw new DataTidakDitemukanException("Blokir jadwal", blokirJadwal.getIdBlokir());
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Gagal memperbarui blokir jadwal.", e);
         }
     }
 
