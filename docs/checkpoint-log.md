@@ -137,7 +137,7 @@ pada interface `Jadwal`, dan perhitungan biaya bekerja lewat override
 - [x] Integration test DAO (4 kasus)
 - [x] Filter reservasi per lapangan/status dan update blokir
 - [x] Data bertahan setelah proses aplikasi ditutup
-- [ ] Commit CP2
+- [x] Commit CP2 (`1d2435b`)
 
 ### Bukti
 
@@ -155,7 +155,7 @@ pada interface `Jadwal`, dan perhitungan biaya bekerja lewat override
 | CRUD blokir | insert → update jam 07:00–08:00 menjadi 07:30–09:00 + alasan baru → delete, sisa 0 |
 | Build akhir | `mvn clean test` → **32 test**, BUILD SUCCESS |
 | Kebersihan data | Setelah dua run: reservasi 4, blokir 1, lapangan 3, pelanggan 3 (sama dengan seed) |
-| Commit | _diisi setelah commit_ |
+| Commit | `1d2435b` — `feat(dao): lengkapi CP2 dengan transaksi reservasi dan integration test` |
 
 ### Komponen
 
