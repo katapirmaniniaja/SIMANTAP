@@ -1,6 +1,8 @@
 package com.sirela.model;
 
 import com.sirela.exception.ValidasiReservasiException;
+import com.sirela.strategy.DiskonMemberStrategy;
+import com.sirela.strategy.StrategiBiaya;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -9,10 +11,12 @@ import java.time.LocalTime;
  * Reservasi pelanggan member: tarif normal dikurangi diskon 10%.
  *
  * <p>Kelas ini memvalidasi bahwa pelanggan benar-benar bertipe MEMBER, sehingga
- * diskon tidak bisa dipakai hanya dengan memilih subclass yang salah.</p>
+ * diskon tidak bisa dipakai hanya dengan memilih subclass yang salah.
+ * Perhitungan didelegasikan ke {@link DiskonMemberStrategy}.</p>
  */
 public class ReservasiMember extends Reservasi {
-    private static final int DISKON_PERSEN = 10;
+
+    private static final StrategiBiaya STRATEGI = new DiskonMemberStrategy();
 
     public ReservasiMember(Pelanggan pelanggan, Lapangan lapangan,
                            LocalDate tanggal, LocalTime jamMulai,
@@ -28,7 +32,7 @@ public class ReservasiMember extends Reservasi {
 
     @Override
     public int hitungTotalBiaya() {
-        return hitungTarifDasar() * (100 - DISKON_PERSEN) / 100;
+        return STRATEGI.hitungBiaya(this);
     }
 
     @Override

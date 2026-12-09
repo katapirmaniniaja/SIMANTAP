@@ -5,9 +5,9 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.simantap</groupId>
-    <artifactId>simantap</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <groupId>com.sirela</groupId>
+    <artifactId>sirela</artifactId>
+    <version>1.0.0</version>
     <name>SIRELA</name>
     <description>Sistem Informasi Reservasi Lapangan Futsal</description>
 

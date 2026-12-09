@@ -75,8 +75,11 @@ public abstract class Reservasi implements Jadwal {
 
     /**
      * Tarif dasar sebelum diskon: tarif lapangan per jam dikali durasi.
+     *
+     * <p>Dibuat publik agar implementasi {@link com.sirela.strategy.StrategiBiaya}
+     * dapat memakainya tanpa menduplikasi rumus.</p>
      */
-    protected int hitungTarifDasar() {
+    public int hitungTarifDasar() {
         long total = (long) lapangan.getTarifPerJam() * getDurasiMenit() / 60;
         return (int) total;
     }

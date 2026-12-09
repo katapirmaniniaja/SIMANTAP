@@ -183,49 +183,72 @@ pada interface `Jadwal`, dan perhitungan biaya bekerja lewat override
 
 ## Minggu 13 — Checkpoint 3
 
-**Tanggal:** 30 November–1 Desember 2026
+**Tanggal:** 30 November–9 Desember 2026
 **Fokus:** Swing, controller, validasi, end-to-end
 
 ### Checklist
 
-- [ ] `MainFrame` + panel lapangan/pelanggan/reservasi/jadwal
-- [ ] CRUD lewat GUI
-- [ ] Sorting dan filter
-- [ ] Exception bentrok ditangkap dan ditampilkan
-- [ ] Status dan total biaya ter-refresh
+- [x] `MainFrame` + panel lapangan/pelanggan/reservasi/jadwal
+- [x] CRUD lapangan dan pelanggan lewat GUI
+- [x] Dialog reservasi dengan pratinjau biaya dan validasi
+- [x] Sorting tabel dan filter tanggal pada jadwal harian
+- [x] `JadwalBentrokException` ditangkap dan ditampilkan sebagai dialog
+- [x] Status dan total biaya ter-refresh setelah aksi
+- [x] `view` hanya bergantung pada `controller` dan `model`
 
 ### Bukti
 
 | Item | Hasil |
 |---|---|
-| Alur end-to-end | _diisi_ |
-| Screenshot | _diisi_ |
-| Commit | _diisi_ |
+| Struktur | Satu `MainFrame`, empat panel, satu dialog reservasi |
+| Controller | `LapanganController`, `PelangganController`, `ReservasiController`, `JadwalController` |
+| Alur simpan | View → controller → DAO → MySQL (tidak ada `java.sql` di view) |
+| Bentrok | Dialog peringatan khusus, data tidak tersimpan (transaksi DAO) |
+| Build | `mvn clean compile` → BUILD SUCCESS |
+| Smoke test JAR | `java -jar target/sirela.jar` berjalan tanpa error saat start |
+| Verifikasi GUI manual | Dilakukan saat review akhir (CRUD, bentrok, status) |
+
+**Catatan:** bukti di atas berasal dari kompilasi, peluncuran JAR, dan review
+kode. Uji klik-per-klik end-to-end perlu direkam saat sesi review.
 
 ---
 
 ## Minggu 14 — Checkpoint 4
 
-**Tanggal:** 2–4 Desember 2026
+**Tanggal:** 2–9 Desember 2026
 **Fokus:** Strategy, SwingWorker CSV, JUnit, JAR, dokumentasi
 
 ### Checklist
 
-- [ ] Strategy Pattern + komentar tiga kalimat + dua skenario
-- [ ] Ekspor CSV via `SwingWorker`
-- [ ] Minimal 5 unit test (2 batas, 1 gagal)
-- [ ] JavaDoc lima method
-- [ ] README final + class diagram final
-- [ ] JAR + GitHub Release
+- [x] Strategy Pattern + komentar tiga kalimat + dua skenario
+- [x] Ekspor CSV via `SwingWorker` (progress bar + tombol dinonaktifkan)
+- [x] Minimal 5 unit test (2 batas, 1 gagal, 1 strategi, 1 koleksi)
+- [x] JavaDoc lima method penting
+- [x] README final + class diagram final
+- [x] JAR `target/sirela.jar` dapat dijalankan
+- [ ] GitHub Release `v1.0.0` (menunggu persetujuan review)
 
 ### Bukti
 
 | Item | Hasil |
 |---|---|
-| Test | _diisi_ |
-| JAR | _diisi_ |
-| CSV | _diisi_ |
-| Release | _diisi_ |
+| Test | `mvn clean test` → **40 test**, 0 gagal, 0 error |
+| Strategi | Reguler Rp240.000, member Rp216.000, turnamen Rp276.000 (2 jam × Rp120.000) |
+| CSV | `CsvExporterTest`: header, escaping, progres 1..2, kegagalan tulis |
+| JAR | `mvn clean package` → BUILD SUCCESS; `java -jar target/sirela.jar` berjalan |
+| Build | `target/sirela.jar` (shaded, termasuk Connector/J) |
+| Release | Belum dibuat; menunggu review akhir |
+
+### Rincian Test Tambahan
+
+| File | Jumlah | Cakupan |
+|---|---|---|
+| `StrategiBiayaTest` | 5 | reguler, member 90 menit, turnamen, tiga hasil berbeda, delegasi `ReservasiMember` |
+| `CsvExporterTest` | 3 | header + dua baris data, escaping kutip/titik koma, `IOException` folder tidak ada |
+
+**Catatan:** `CsvExporter.tulis()` menerima `IntConsumer` untuk progres sehingga
+dapat diuji tanpa Swing. `JadwalPanel` memanggilnya dari `doInBackground()` dan
+memperbarui progress bar lewat `publish`/`process`.
 
 ---
 

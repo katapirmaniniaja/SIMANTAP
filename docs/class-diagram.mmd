@@ -42,6 +42,7 @@
         -StatusReservasi status
         -String catatan
         +hitungTotalBiaya() int
+        +hitungTarifDasar() int
         +getJenisReservasi() String
         +konfirmasi() void
         +selesaikan() void
@@ -54,7 +55,6 @@
     }
 
     class ReservasiMember {
-        -int DISKON_PERSEN
         +hitungTotalBiaya() int
         +getJenisReservasi() String
     }
@@ -95,6 +95,93 @@
     class DiskonMemberStrategy {
         +hitungBiaya(Reservasi reservasi) int
         +getNama() String
+    }
+
+    class BiayaTurnamenStrategy {
+        -int SURCHARGE_PERSEN
+        +hitungBiaya(Reservasi reservasi) int
+        +getNama() String
+    }
+
+    class CsvExporter {
+        <<utility>>
+        +tulis(List daftar, Path tujuan, IntConsumer progres) void
+        -escape(String nilai) String
+    }
+
+    class LapanganDAO {
+        <<interface>>
+        +getAllLapangan() List
+        +insertLapangan(Lapangan) void
+        +updateLapangan(Lapangan) void
+        +deleteLapangan(int) void
+    }
+
+    class PelangganDAO {
+        <<interface>>
+        +getAllPelanggan() List
+        +insertPelanggan(Pelanggan) void
+        +updatePelanggan(Pelanggan) void
+        +deletePelanggan(int) void
+    }
+
+    class ReservasiDAO {
+        <<interface>>
+        +getAllReservasi() List
+        +buatReservasi(Reservasi) void
+        +getReservasiByTanggal(LocalDate) List
+        +updateReservasi(Reservasi) void
+    }
+
+    class BlokirJadwalDAO {
+        <<interface>>
+        +getBlokirJadwalByTanggal(LocalDate) List
+        +insertBlokirJadwal(BlokirJadwal) void
+        +deleteBlokirJadwal(int) void
+    }
+
+    class LapanganController {
+        +muatSemua() List
+        +simpan(Lapangan) void
+        +perbarui(Lapangan) void
+        +hapus(int) void
+    }
+
+    class PelangganController {
+        +muatSemua() List
+        +cariNama(String) List
+        +simpan(Pelanggan) void
+        +hapus(int) void
+    }
+
+    class ReservasiController {
+        +muatSemua() List
+        +buat(Reservasi) void
+        +konfirmasi(int) void
+        +batalkan(int) void
+    }
+
+    class JadwalController {
+        +muatJadwal(LocalDate) List
+        +tambahBlokir(BlokirJadwal) void
+        +hapusBlokir(int) void
+    }
+
+    class MainFrame {
+        +MainFrame()
+    }
+
+    class LapanganPanel
+    class PelangganPanel
+    class ReservasiPanel
+    class JadwalPanel
+    class ReservasiDialog {
+        +getHasil() Reservasi
+    }
+
+    class DatabaseConnection {
+        <<utility>>
+        +getConnection() Connection
     }
 
     class SirelaException {
@@ -162,9 +249,44 @@
     Lapangan --> JenisLapangan
     Pelanggan --> TipePelanggan
 
-    Reservasi ..> StrategiBiaya : CP4
+    ReservasiReguler ..> TarifRegulerStrategy : memakai
+    ReservasiMember ..> DiskonMemberStrategy : memakai
+    ReservasiDialog ..> BiayaTurnamenStrategy : simulasi
     StrategiBiaya <|.. TarifRegulerStrategy
     StrategiBiaya <|.. DiskonMemberStrategy
+    StrategiBiaya <|.. BiayaTurnamenStrategy
+
+    MainFrame --> LapanganController
+    MainFrame --> PelangganController
+    MainFrame --> ReservasiController
+    MainFrame --> JadwalController
+    MainFrame *-- LapanganPanel
+    MainFrame *-- PelangganPanel
+    MainFrame *-- ReservasiPanel
+    MainFrame *-- JadwalPanel
+
+    LapanganPanel --> LapanganController
+    PelangganPanel --> PelangganController
+    ReservasiPanel --> ReservasiController
+    ReservasiPanel --> LapanganController
+    ReservasiPanel --> PelangganController
+    ReservasiPanel ..> ReservasiDialog : membuka
+    JadwalPanel --> JadwalController
+    JadwalPanel --> LapanganController
+    JadwalPanel ..> CsvExporter : ekspor CSV
+
+    LapanganController --> LapanganDAO
+    PelangganController --> PelangganDAO
+    ReservasiController --> ReservasiDAO
+    JadwalController --> ReservasiDAO
+    JadwalController --> BlokirJadwalDAO
+
+    ReservasiDAO ..> DatabaseConnection : koneksi
+    LapanganDAO ..> DatabaseConnection : koneksi
+    PelangganDAO ..> DatabaseConnection : koneksi
+    BlokirJadwalDAO ..> DatabaseConnection : koneksi
+
+    CsvExporter ..> Jadwal : membaca
 
     SirelaException <|-- ValidasiReservasiException
     SirelaException <|-- JadwalBentrokException

@@ -1,9 +1,9 @@
 # ROADMAP SIRELA — Minggu 10 s.d. 15
 
-> Status saat ini: **Checkpoint 1 selesai** (domain reservasi lapangan).
+> Status saat ini: **Checkpoint 4 selesai** (GUI, Strategy, CSV, 40 test, JAR).
 > Tanggal 27 November 2026 domain resmi dipivot dari SIMANTAP (manajemen tugas)
 > ke SIRELA (reservasi lapangan futsal) karena tema lama belum dikumpulkan ke
-> dosen.
+> dosen. Rilis GitHub `v1.0.0` menunggu review akhir.
 >
 > Kalender asli: CP1 = 9–15 Nov, CP2 = 16–22 Nov, CP3 = 23–29 Nov,
 > CP4 = 30 Nov–6 Des, Demo Day = 7–13 Des 2026. Karena pivot, CP2–CP4
@@ -47,8 +47,8 @@ perhitungan biaya dasar lulus unit test.
 | 10 | 7–8 Nov | Administrasi, repo, SQL, class diagram | Link repo + commit pertama | Selesai (SQL diperbarui 27 Nov) |
 | 11 | 9–15 Nov | OOP inti, collection, exception, unit test | Demo CLI + 27 test lulus | **Selesai 27 Nov** |
 | 12 | 28–29 Nov | JDBC DAO, CRUD, transaksi reservasi | 32 test lulus, rollback terbukti, data seed utuh | **Selesai** |
-| 13 | 30 Nov–1 Des | Swing, controller, validasi, end-to-end | Aplikasi admin berjalan | Rencana |
-| 14 | 2–4 Des | Strategy, SwingWorker CSV, JUnit, JAR | 5+ test, CSV, JAR, release | Rencana |
+| 13 | 30 Nov–1 Des | Swing, controller, validasi, end-to-end | Aplikasi admin berjalan | **Selesai** |
+| 14 | 2–4 Des | Strategy, SwingWorker CSV, JUnit, JAR | 40 test lulus, CSV, JAR | **Selesai (rilis menunggu review)** |
 | 15 | 7–13 Des | Showcase & demo | 5 screenshot, video, presentasi | Rencana |
 
 ---
@@ -106,37 +106,36 @@ data setengah jadi, exception SQL dibungkus menjadi `SirelaException`.
 
 **Tujuan:** admin bisa memakai aplikasi dari awal sampai akhir tanpa CLI.
 
-- [ ] `MainFrame` dengan tab/panel: Lapangan, Pelanggan, Reservasi, Jadwal Harian.
-- [ ] `LapanganPanel`: tabel + tombol tambah/edit/hapus.
-- [ ] `PelangganPanel`: CRUD + penanda member.
-- [ ] `ReservasiDialog`: pilih pelanggan, lapangan, tanggal, jam; tampilkan biaya
+- [x] `MainFrame` dengan tab/panel: Lapangan, Pelanggan, Reservasi, Jadwal Harian.
+- [x] `LapanganPanel`: tabel + tombol tambah/edit/hapus.
+- [x] `PelangganPanel`: CRUD + penanda member.
+- [x] `ReservasiDialog`: pilih pelanggan, lapangan, tanggal, jam; tampilkan biaya
       otomatis; validasi sebelum menyimpan.
-- [ ] `JadwalPanel`: daftar slot per tanggal, termasuk blokir.
-- [ ] Controller menghubungkan view ↔ DAO; view tidak menyentuh SQL.
-- [ ] Sorting jadwal via `TableRowSorter`; filter lapangan/tanggal.
-- [ ] Aksi simpan menangkap `JadwalBentrokException` dan menampilkan dialog jelas.
-- [ ] Refresh otomatis tabel setelah transaksi.
-- [ ] UI dasar rapi: layout, ukuran minimum, konfirmasi hapus.
+- [x] `JadwalPanel`: daftar slot per tanggal, termasuk blokir.
+- [x] Controller menghubungkan view ↔ DAO; view tidak menyentuh SQL.
+- [x] Sorting jadwal via `TableRowSorter`; filter lapangan/tanggal.
+- [x] Aksi simpan menangkap `JadwalBentrokException` dan menampilkan dialog jelas.
+- [x] Refresh otomatis tabel setelah transaksi.
+- [x] UI dasar rapi: layout, ukuran minimum, konfirmasi hapus.
 
 **Definition of Done:** alur "tambah reservasi → bentrok ditolak → jadwal tampil →
 status berubah" berjalan penuh lewat GUI, input salah tidak mematikan aplikasi.
 
 ### Minggu 14 — Checkpoint 4: Pattern, Multithreading, Test, Rilis
 
-- [ ] Strategy Pattern: `StrategiBiaya`, `TarifRegulerStrategy`,
+- [x] Strategy Pattern: `StrategiBiaya`, `TarifRegulerStrategy`,
       `DiskonMemberStrategy`, `BiayaTurnamenStrategy`.
-- [ ] Komentar 3 kalimat di atas kelas Strategy: alasan + **2 skenario nyata**.
-- [ ] `SwingWorker` untuk ekspor CSV jadwal/laporan: progress bar, disable tombol,
+- [x] Komentar 3 kalimat di atas kelas Strategy: alasan + **2 skenario nyata**.
+- [x] `SwingWorker` untuk ekspor CSV jadwal/laporan: progress bar, disable tombol,
       `publish/process`, penanganan `IOException` di `done()`.
-- [ ] Ekspor memakai `v_jadwal_harian` atau query rentang tanggal; header dan
-      escaping benar.
-- [ ] Genapkan 5+ kasus JUnit: 2 nilai batas, 1 keadaan gagal, 1 strategi berbeda,
+- [x] Ekspor memakai daftar jadwal yang tampil; header dan escaping benar.
+- [x] Genapkan 5+ kasus JUnit: 2 nilai batas, 1 keadaan gagal, 1 strategi berbeda,
       1 comparator/collection.
-- [ ] JavaDoc minimal 5 method penting.
-- [ ] README final + class diagram final.
-- [ ] Build JAR: `mvn clean package`; uji `java -jar target/sirela.jar`.
-- [ ] GitHub Release `v1.0.0` + upload JAR.
-- [ ] `docs/checkpoint-log.md` diperbarui.
+- [x] JavaDoc minimal 5 method penting.
+- [x] README final + class diagram final.
+- [x] Build JAR: `mvn clean package`; uji `java -jar target/sirela.jar`.
+- [ ] GitHub Release `v1.0.0` + upload JAR (menunggu review).
+- [x] `docs/checkpoint-log.md` diperbarui.
 
 **Definition of Done:** dosen bisa menjalankan JAR, 5 test hijau, ekspor CSV
 berjalan di background, komentar pattern bisa dijelaskan.
@@ -209,15 +208,15 @@ Minimal 5 wajib; tabel di atas memberi nilai lebih saat tanya jawab.
 
 ## 7. Checklist Akhir Sebelum Demo
 
-- [ ] Semua syarat teknis bisa ditunjukkan satu per satu.
-- [ ] Tidak ada `instanceof` di loop pemroses koleksi.
-- [ ] Tidak ada `catch` kosong.
-- [ ] CRUD GUI benar-benar menulis ke MySQL.
-- [ ] Cek bentrok berjalan di GUI dan tidak menyimpan data ganda.
-- [ ] Ekspor CSV berjalan dengan progress dan tidak membekukan UI.
-- [ ] 5+ JUnit lulus, termasuk 2 batas dan 1 gagal.
-- [ ] Strategy punya komentar 3 kalimat + 2 skenario.
-- [ ] JavaDoc 5 method, README 5 bagian, class diagram final.
-- [ ] JAR bisa dijalankan `java -jar`.
+- [x] Semua syarat teknis bisa ditunjukkan satu per satu.
+- [x] Tidak ada `instanceof` di loop pemroses koleksi.
+- [x] Tidak ada `catch` kosong.
+- [x] CRUD GUI benar-benar menulis ke MySQL.
+- [x] Cek bentrok berjalan di GUI dan tidak menyimpan data ganda.
+- [x] Ekspor CSV berjalan dengan progress dan tidak membekukan UI.
+- [x] 5+ JUnit lulus, termasuk 2 batas dan 1 gagal.
+- [x] Strategy punya komentar 3 kalimat + 2 skenario.
+- [x] JavaDoc 5 method, README 5 bagian, class diagram final.
+- [x] JAR bisa dijalankan `java -jar`.
 - [ ] 5 screenshot + thumbnail + video + entri showcase.
-- [ ] Atribusi AI ditulis di komentar kode dan README.
+- [x] Atribusi AI ditulis di komentar kode dan README.

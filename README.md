@@ -6,11 +6,10 @@ Aplikasi desktop Java 17 berbasis Swing untuk mengelola lapangan futsal,
 pelanggan, reservasi, dan pengecekan bentrok jadwal. Data disimpan di MySQL
 melalui JDBC dengan pola DAO.
 
-> Status: **Checkpoint 2 selesai** — domain model, JDBC, empat DAO, mapping
-> polimorfik, transaksi reservasi dengan cek bentrok + rollback, serta filter
-> reservasi dan update blokir jadwal. Total 32 test hijau (28 CP1 + 4 DAO),
-> ditambah verifikasi manual filter dan CRUD blokir.
-> Target rilis: Minggu 15 (Demo Day).
+> Status: **Checkpoint 4 selesai** — GUI admin end-to-end (lapangan, pelanggan,
+> reservasi, jadwal harian), Strategy Pattern untuk biaya, ekspor CSV di
+> `SwingWorker`, dan 40 unit/integration test hijau. JAR `target/sirela.jar`
+> sudah dapat dijalankan. Target rilis: Minggu 15 (Demo Day).
 >
 > Repositori ini sebelumnya bernama SIMANTAP. Nama repositori dipertahankan
 > agar tautan akademik tidak berubah; isi kode kini sepenuhnya SIRELA.
@@ -53,8 +52,9 @@ jadwal diperlakukan sama tanpa `instanceof`. Status reservasi mengikuti alur
 | Blokir jadwal | Perawatan/acara internal ikut dicek bentrok | **Selesai (domain + DAO)** |
 | Sorting jadwal | Urut tanggal, jam mulai, lalu lapangan | **Selesai (domain)** |
 | Pengelompokan | `Map<Lapangan, List<Reservasi>>` | **Selesai (domain)** |
-| GUI admin | Panel lapangan, pelanggan, reservasi, jadwal harian | Rencana (CP3) |
-| Ekspor CSV | Jadwal/laporan via `SwingWorker` | Rencana (CP4) |
+| GUI admin | Panel lapangan, pelanggan, reservasi, jadwal harian | **Selesai (CP3)** |
+| Ekspor CSV | Jadwal harian via `SwingWorker` + progress bar | **Selesai (CP4)** |
+| Strategy biaya | Reguler, diskon member, simulasi biaya turnamen | **Selesai (CP4)** |
 | Validasi | Input salah ditangani exception, aplikasi tidak crash | **Selesai (domain)** |
 
 ---
@@ -119,8 +119,8 @@ jadwal diperlakukan sama tanpa `instanceof`. Status reservasi mengikuti alur
   dimuat kembali.
 - Test DAO adalah *integration test*: MySQL harus hidup dan database `sirela`
   sudah dibuat, jika tidak `mvn test` akan gagal.
-- Sampai CP2 aplikasi masih berupa demo CLI ditambah lapisan DAO. GUI Swing
-  masuk CP3.
+- Sejak CP3 aplikasi dijalankan lewat GUI Swing; demo CLI CP1 tetap tersedia
+  melalui kelas `DemoCheckpoint1` untuk kebutuhan presentasi.
 
 ### Transaksi pembuatan reservasi
 
@@ -142,6 +142,35 @@ Pemeriksaan bentrok dan insert memakai koneksi yang sama, sehingga kegagalan
 tidak meninggalkan data setengah jadi. Interval diperlakukan setengah
 terbuka: 19:00–21:00 dan 21:00–22:00 tidak bentrok.
 
+### Strategy Pattern untuk biaya
+
+Aturan harga dipisahkan dari data reservasi melalui interface
+`StrategiBiaya`:
+
+| Strategi | Rumus | Dipakai oleh |
+|---|---|---|
+| `TarifRegulerStrategy` | tarif dasar | `ReservasiReguler` |
+| `DiskonMemberStrategy` | tarif dasar − 10% | `ReservasiMember` |
+| `BiayaTurnamenStrategy` | tarif dasar + 15% | tombol **Simulasi Strategi Biaya** di dialog reservasi |
+
+Dua skenario nyata yang mendasari pemisahan ini: pelanggan member mendapat
+diskon 10%, dan penyelenggara turnamen dikenai biaya tambahan 15% untuk wasit
+serta penataan lapangan. Menambah aturan baru cukup membuat kelas strategi
+baru tanpa mengubah `Reservasi`.
+
+### Ekspor CSV dengan SwingWorker
+
+Panel **Jadwal Harian** mengekspor jadwal yang sedang tampil ke file CSV
+(`;` sebagai pemisah). Penulisan file berjalan di `SwingWorker`:
+
+- tombol **Ekspor CSV** dinonaktifkan selama proses,
+- `publish`/`process` memperbarui progress bar per baris,
+- `done()` mengaktifkan tombol kembali dan menampilkan pesan berhasil/gagal,
+- `IOException` dilaporkan sebagai dialog, bukan crash.
+
+Logika penulisan berada di `util/CsvExporter` sehingga dapat diuji tanpa GUI.
+Nilai yang mengandung `;`, kutip, atau baris baru dibungkus tanda kutip ganda.
+
 ### Pengujian
 
 | Kelompok | Jumlah | Cakupan |
@@ -151,7 +180,9 @@ terbuka: 19:00–21:00 dan 21:00–22:00 tidak bentrok.
 | `JadwalCollectionsTest` | 8 | cek bentrok koleksi, sorting, grouping, pendapatan |
 | `DatabaseConnectionTest` | 1 | koneksi MySQL dan database aktif |
 | `ReservasiDAOTest` | 4 | insert, rollback saat bentrok, bentrok blokir, harga member |
-| **Total** | **32** | lulus (`mvn clean test`, BUILD SUCCESS) |
+| `StrategiBiayaTest` | 5 | tarif reguler, diskon member, turnamen, strategi berbeda |
+| `CsvExporterTest` | 3 | header, escaping, progres, kegagalan tulis |
+| **Total** | **40** | lulus (`mvn clean test`, BUILD SUCCESS) |
 
 Filter `getReservasiByLapangan`, `getReservasiByStatus`, dan
 `BlokirJadwalDAO.updateBlokirJadwal` diverifikasi manual terhadap database:
@@ -175,7 +206,7 @@ src/main/java/com/sirela/
 │   ├── BlokirJadwal.java
 │   ├── Lapangan.java
 │   └── Pelanggan.java
-├── strategy/                 # Strategy Pattern biaya tambahan (CP4)
+├── strategy/                 # StrategiBiaya + 3 implementasi (CP4)
 ├── exception/                # hierarki custom exception + DatabaseException
 ├── dao/                      # kontrak DAO: Lapangan, Pelanggan, Reservasi, Blokir
 │   └── impl/                 # implementasi JDBC + PreparedStatement
@@ -183,7 +214,7 @@ src/main/java/com/sirela/
 ├── view/                     # Swing: frame, panel, dialog (CP3)
 │   ├── panel/
 │   └── dialog/
-└── util/                     # comparator dan operasi koleksi jadwal
+└── util/                     # comparator, operasi koleksi, CsvExporter
 ```
 
 Aturan ketergantungan:
@@ -223,7 +254,8 @@ Ringkasan penggunaan:
 | 11 | Domain SIMANTAP (tugas/produktivitas) | Implementasi awal CP1 | 20 unit test lulus |
 | 11 (revisi) | **Pivot ke SIRELA (reservasi lapangan)** | Penulisan ulang model, SQL, dokumen, dan test | SQL dijalankan ulang, constraint & rollback diuji, 27 test lulus |
 | 12 | JDBC, DAO, transaksi (CP2) | Panduan kontrak method dan review kode; implementasi ditulis mahasiswa | 32 test lulus, rollback diuji manual, data seed utuh setelah test |
-| 13–15 | *Diisi saat pengerjaan* | *Diisi* | *Diisi* |
+| 13 | GUI Swing + controller (CP3) | Kerangka panel, dialog, dan alur controller | CRUD lewat GUI, bentrok ditolak dengan dialog, tabel refresh |
+| 14 | Strategy, CSV, test (CP4) | Saran struktur strategi dan `SwingWorker` | 40 test lulus, CSV diekspor di background, JAR dijalankan |
 
 Semua kode yang dihasilkan AI dipahami, diuji, dan dapat dijelaskan oleh penulis.
 AI tidak digunakan untuk menyalin proyek lain atau menggantikan pemahaman konsep.

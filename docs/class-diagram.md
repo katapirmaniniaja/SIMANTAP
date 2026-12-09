@@ -52,6 +52,7 @@ classDiagram
         -StatusReservasi status
         -String catatan
         +hitungTotalBiaya() int
+        +hitungTarifDasar() int
         +getJenisReservasi() String
         +konfirmasi() void
         +selesaikan() void
@@ -64,7 +65,6 @@ classDiagram
     }
 
     class ReservasiMember {
-        -int DISKON_PERSEN
         +hitungTotalBiaya() int
         +getJenisReservasi() String
     }
@@ -105,6 +105,93 @@ classDiagram
     class DiskonMemberStrategy {
         +hitungBiaya(Reservasi reservasi) int
         +getNama() String
+    }
+
+    class BiayaTurnamenStrategy {
+        -int SURCHARGE_PERSEN
+        +hitungBiaya(Reservasi reservasi) int
+        +getNama() String
+    }
+
+    class CsvExporter {
+        <<utility>>
+        +tulis(List daftar, Path tujuan, IntConsumer progres) void
+        -escape(String nilai) String
+    }
+
+    class LapanganDAO {
+        <<interface>>
+        +getAllLapangan() List
+        +insertLapangan(Lapangan) void
+        +updateLapangan(Lapangan) void
+        +deleteLapangan(int) void
+    }
+
+    class PelangganDAO {
+        <<interface>>
+        +getAllPelanggan() List
+        +insertPelanggan(Pelanggan) void
+        +updatePelanggan(Pelanggan) void
+        +deletePelanggan(int) void
+    }
+
+    class ReservasiDAO {
+        <<interface>>
+        +getAllReservasi() List
+        +buatReservasi(Reservasi) void
+        +getReservasiByTanggal(LocalDate) List
+        +updateReservasi(Reservasi) void
+    }
+
+    class BlokirJadwalDAO {
+        <<interface>>
+        +getBlokirJadwalByTanggal(LocalDate) List
+        +insertBlokirJadwal(BlokirJadwal) void
+        +deleteBlokirJadwal(int) void
+    }
+
+    class LapanganController {
+        +muatSemua() List
+        +simpan(Lapangan) void
+        +perbarui(Lapangan) void
+        +hapus(int) void
+    }
+
+    class PelangganController {
+        +muatSemua() List
+        +cariNama(String) List
+        +simpan(Pelanggan) void
+        +hapus(int) void
+    }
+
+    class ReservasiController {
+        +muatSemua() List
+        +buat(Reservasi) void
+        +konfirmasi(int) void
+        +batalkan(int) void
+    }
+
+    class JadwalController {
+        +muatJadwal(LocalDate) List
+        +tambahBlokir(BlokirJadwal) void
+        +hapusBlokir(int) void
+    }
+
+    class MainFrame {
+        +MainFrame()
+    }
+
+    class LapanganPanel
+    class PelangganPanel
+    class ReservasiPanel
+    class JadwalPanel
+    class ReservasiDialog {
+        +getHasil() Reservasi
+    }
+
+    class DatabaseConnection {
+        <<utility>>
+        +getConnection() Connection
     }
 
     class SirelaException {
@@ -172,9 +259,44 @@ classDiagram
     Lapangan --> JenisLapangan
     Pelanggan --> TipePelanggan
 
-    Reservasi ..> StrategiBiaya : CP4
+    ReservasiReguler ..> TarifRegulerStrategy : memakai
+    ReservasiMember ..> DiskonMemberStrategy : memakai
+    ReservasiDialog ..> BiayaTurnamenStrategy : simulasi
     StrategiBiaya <|.. TarifRegulerStrategy
     StrategiBiaya <|.. DiskonMemberStrategy
+    StrategiBiaya <|.. BiayaTurnamenStrategy
+
+    MainFrame --> LapanganController
+    MainFrame --> PelangganController
+    MainFrame --> ReservasiController
+    MainFrame --> JadwalController
+    MainFrame *-- LapanganPanel
+    MainFrame *-- PelangganPanel
+    MainFrame *-- ReservasiPanel
+    MainFrame *-- JadwalPanel
+
+    LapanganPanel --> LapanganController
+    PelangganPanel --> PelangganController
+    ReservasiPanel --> ReservasiController
+    ReservasiPanel --> LapanganController
+    ReservasiPanel --> PelangganController
+    ReservasiPanel ..> ReservasiDialog : membuka
+    JadwalPanel --> JadwalController
+    JadwalPanel --> LapanganController
+    JadwalPanel ..> CsvExporter : ekspor CSV
+
+    LapanganController --> LapanganDAO
+    PelangganController --> PelangganDAO
+    ReservasiController --> ReservasiDAO
+    JadwalController --> ReservasiDAO
+    JadwalController --> BlokirJadwalDAO
+
+    ReservasiDAO ..> DatabaseConnection : koneksi
+    LapanganDAO ..> DatabaseConnection : koneksi
+    PelangganDAO ..> DatabaseConnection : koneksi
+    BlokirJadwalDAO ..> DatabaseConnection : koneksi
+
+    CsvExporter ..> Jadwal : membaca
 
     SirelaException <|-- ValidasiReservasiException
     SirelaException <|-- JadwalBentrokException
@@ -191,7 +313,12 @@ classDiagram
 | `Lapangan` ke `Reservasi` | agregasi | Lapangan bisa dipesan berkali-kali pada waktu berbeda; reservasi tetap bermakna bila lapangan diganti. |
 | `Pelanggan` ke `Reservasi` | asosiasi | Satu pelanggan dapat membuat banyak reservasi. |
 | `JadwalCollections` ke `Jadwal` | dependency | Pemeriksaan bentrok bekerja pada kontrak interface, bukan kelas konkret. |
-| `Reservasi` ke `StrategiBiaya` | dependency (CP4) | Rencana pemisahan aturan diskon tambahan setelah poin/biaya dasar stabil. |
+| `ReservasiReguler` / `ReservasiMember` ke strategi | dependency | Masing-masing mendelegasikan rumus harga ke strategi yang sesuai. |
+| `ReservasiDialog` ke `BiayaTurnamenStrategy` | dependency | Tombol simulasi menampilkan perbandingan tiga strategi. |
+| `MainFrame` ke controller | asosiasi | Satu instance controller disuntikkan ke panel yang membutuhkan. |
+| Panel ke controller | dependency | View memanggil operasi bisnis tanpa mengetahui SQL/DAO. |
+| Controller ke DAO | dependency | Controller menjadi satu-satunya jalur view menuju database. |
+| `JadwalPanel` ke `CsvExporter` | dependency | Ekspor CSV dipanggil di dalam `SwingWorker`. |
 
 ## Keputusan Rancangan
 
@@ -212,8 +339,15 @@ classDiagram
    `ReservasiMember` dipetakan ke satu tabel `reservasi` dengan diskriminator
    `jenis_reservasi`. `BlokirJadwal` memakai tabel terpisah karena bukan
    reservasi dan tidak punya pelanggan/biaya.
-6. **Strategy Pattern** (`StrategiBiaya`) baru rencana CP4. Pada CP1 aturan biaya
-   sengaja berada di subclass agar polimorfisme terlihat jelas.
+6. **Strategy Pattern** (`StrategiBiaya`) memisahkan aturan harga dari data
+   reservasi. `ReservasiReguler` memakai `TarifRegulerStrategy`,
+   `ReservasiMember` memakai `DiskonMemberStrategy`, dan
+   `BiayaTurnamenStrategy` dipakai untuk simulasi biaya di dialog. Aturan baru
+   cukup ditambahkan sebagai kelas strategi baru.
+7. **MVC berlapis**: `view → controller → dao → MySQL`. `view` tidak mengimpor
+   `java.sql` maupun paket `dao`; `model` bebas Swing dan JDBC.
+8. **Ekspor CSV** ditulis oleh `CsvExporter` (bisa diuji tanpa GUI) dan
+   dijalankan dari `SwingWorker` di `JadwalPanel` agar EDT tidak membeku.
 
 ## Pemetaan ke Tabel
 

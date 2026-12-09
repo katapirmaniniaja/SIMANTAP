@@ -1,17 +1,23 @@
 package com.sirela;
 
-/**
- * Titik masuk aplikasi SIRELA.
- *
- * <p>Pada Checkpoint 1 aplikasi berjalan sebagai demo CLI. GUI Swing dan
- * integrasi database ditambahkan pada Checkpoint 2 dan 3.</p>
- */
+import com.sirela.view.MainFrame;
+
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+
 public final class App {
 
     private App() {
     }
 
     public static void main(String[] args) {
-        DemoCheckpoint1.jalankan();
+        SwingUtilities.invokeLater(() -> {
+            try {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            } catch (Exception e) {
+                System.err.println("Look and feel sistem gagal dimuat: " + e.getMessage());
+            }
+            new MainFrame().setVisible(true);
+        });
     }
 }
