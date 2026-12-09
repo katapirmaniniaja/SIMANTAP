@@ -145,9 +145,8 @@ berjalan di background, komentar pattern bisa dijelaskan.
 
 - [x] Data wajar: 3 lapangan, 5 pelanggan, 12 reservasi, 2 blokir
       (`sql/02_data_demo.sql`).
-- [ ] 5 screenshot: daftar reservasi, form tambah, bentrok ditolak, jadwal harian,
-      proses ekspor CSV. Enam screenshot sudah ada di `docs/screenshots/`;
-      tinggal screenshot proses ekspor.
+- [x] 5 screenshot: daftar reservasi, form tambah, bentrok ditolak, jadwal harian,
+      proses ekspor CSV. Tersedia di `docs/screenshots/` (7 file).
 - [x] Thumbnail 1200 × 630 px (`docs/thumbnail-sirela.png`).
 - [ ] Video demo maksimal 3 menit.
 - [ ] Kirim entri showcase kategori Desktop Application.
@@ -221,5 +220,5 @@ Minimal 5 wajib; tabel di atas memberi nilai lebih saat tanya jawab.
 - [x] Strategy punya komentar 3 kalimat + 2 skenario.
 - [x] JavaDoc 5 method, README 5 bagian, class diagram final.
 - [x] JAR bisa dijalankan `java -jar`.
-- [ ] 5 screenshot + thumbnail + video + entri showcase.
+- [x] 5 screenshot + thumbnail (`docs/screenshots/`, `docs/thumbnail-sirela.png`); video + entri showcase belum.
 - [x] Atribusi AI ditulis di komentar kode dan README.

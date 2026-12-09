@@ -260,7 +260,7 @@ memperbarui progress bar lewat `publish`/`process`.
 ### Checklist
 
 - [x] Data demo wajar (3 lapangan, 5 pelanggan, 12 reservasi, 2 blokir)
-- [ ] Lima screenshot
+- [x] Lima screenshot (tersedia 7 file di `docs/screenshots/`)
 - [x] Thumbnail 1200 x 630 (`docs/thumbnail-sirela.png`)
 - [ ] Video maksimal tiga menit
 - [ ] Entri showcase

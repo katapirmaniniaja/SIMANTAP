@@ -91,13 +91,10 @@ Screenshot yang sudah tersedia di `docs/screenshots/`:
 4. `04-jadwal-harian.png` — reservasi + blokir dalam satu tabel.
 5. `05-form-reservasi.png` — form tambah reservasi dengan perkiraan biaya.
 6. `06-bentrok-ditolak.png` — pesan bentrok jadwal.
+7. `07-ekspor-csv.png` — hasil ekspor CSV yang sudah dibuka di Excel.
 
-Satu screenshot lagi perlu diambil manual saat demo:
-
-7. `07-ekspor-csv.png` — progress bar ekspor atau dialog “Ekspor selesai”.
-
-Ambil screenshot ekspor saat progress bar sedang berjalan (gunakan data lebih
-banyak bila perlu) atau saat dialog berhasil muncul.
+Semua screenshot demo sudah tersedia. Kalau ingin menambah bukti proses,
+ambil juga progress bar ekspor saat sedang berjalan.
 
 ## Tanya Jawab yang Sering Ditanya
 
