@@ -134,7 +134,8 @@ status berubah" berjalan penuh lewat GUI, input salah tidak mematikan aplikasi.
 - [x] JavaDoc minimal 5 method penting.
 - [x] README final + class diagram final.
 - [x] Build JAR: `mvn clean package`; uji `java -jar target/sirela.jar`.
-- [ ] GitHub Release `v1.0.0` + upload JAR (menunggu review).
+- [ ] GitHub Release `v1.0.0` + upload JAR (tag `v1.0.0` sudah di-push; tinggal
+      membuat release dan mengunggah `target/sirela.jar`).
 - [x] `docs/checkpoint-log.md` diperbarui.
 
 **Definition of Done:** dosen bisa menjalankan JAR, 5 test hijau, ekspor CSV
@@ -142,17 +143,19 @@ berjalan di background, komentar pattern bisa dijelaskan.
 
 ### Minggu 15 — Demo Day
 
-- [ ] Data wajar: 3 lapangan, 5 pelanggan, 10+ reservasi, 2 blokir.
+- [x] Data wajar: 3 lapangan, 5 pelanggan, 12 reservasi, 2 blokir
+      (`sql/02_data_demo.sql`).
 - [ ] 5 screenshot: daftar reservasi, form tambah, bentrok ditolak, jadwal harian,
-      proses ekspor CSV.
-- [ ] Thumbnail 1200 × 630 px.
+      proses ekspor CSV. Enam screenshot sudah ada di `docs/screenshots/`;
+      tinggal screenshot proses ekspor.
+- [x] Thumbnail 1200 × 630 px (`docs/thumbnail-sirela.png`).
 - [ ] Video demo maksimal 3 menit.
 - [ ] Kirim entri showcase kategori Desktop Application.
-- [ ] Latihan presentasi 7 menit.
-- [ ] Siapkan jawaban: mengapa `Reservasi` abstract, mengapa interface `Jadwal`,
+- [ ] Latihan presentasi 7 menit (panduan: `docs/demo-script.md`).
+- [x] Siapkan jawaban: mengapa `Reservasi` abstract, mengapa interface `Jadwal`,
       di mana polimorfisme, mengapa single-table inheritance, bagaimana cek
       bentrok, bagaimana transaksi menjaga konsistensi, mengapa `SwingWorker`.
-- [ ] Repo bersih, tag rilis tersedia.
+- [x] Repo bersih, tag rilis tersedia.
 
 ---
 

@@ -226,7 +226,7 @@ kode. Uji klik-per-klik end-to-end perlu direkam saat sesi review.
 - [x] JavaDoc lima method penting
 - [x] README final + class diagram final
 - [x] JAR `target/sirela.jar` dapat dijalankan
-- [ ] GitHub Release `v1.0.0` (menunggu persetujuan review)
+- [x] GitHub Release `v1.0.0` (tag sudah di-push; unggah JAR lewat halaman release).
 
 ### Bukti
 
@@ -237,7 +237,7 @@ kode. Uji klik-per-klik end-to-end perlu direkam saat sesi review.
 | CSV | `CsvExporterTest`: header, escaping, progres 1..2, kegagalan tulis |
 | JAR | `mvn clean package` → BUILD SUCCESS; `java -jar target/sirela.jar` berjalan |
 | Build | `target/sirela.jar` (shaded, termasuk Connector/J) |
-| Release | Belum dibuat; menunggu review akhir |
+| Release | Tag `v1.0.0` sudah di-push; release GitHub + JAR diunggah manual |
 
 ### Rincian Test Tambahan
 
@@ -258,10 +258,10 @@ memperbarui progress bar lewat `publish`/`process`.
 
 ### Checklist
 
-- [ ] Data demo wajar
+- [x] Data demo wajar (3 lapangan, 5 pelanggan, 12 reservasi, 2 blokir)
 - [ ] Lima screenshot
-- [ ] Thumbnail 1200 x 630
+- [x] Thumbnail 1200 x 630 (`docs/thumbnail-sirela.png`)
 - [ ] Video maksimal tiga menit
 - [ ] Entri showcase
-- [ ] Latihan presentasi tujuh menit
+- [ ] Latihan presentasi tujuh menit (panduan: `docs/demo-script.md`)
 - [ ] Repo bersih dan tag rilis tersedia

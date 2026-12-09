@@ -86,6 +86,15 @@ jadwal diperlakukan sama tanpa `instanceof`. Status reservasi mengikuti alur
    Atau buka file `sql/01_schema_sirela.sql` di HeidiSQL/phpMyAdmin lalu
    jalankan seluruh isinya.
 
+   Untuk data demo (3 lapangan, 5 pelanggan, 12 reservasi, 2 blokir),
+   jalankan skrip tambahan:
+
+   ```bash
+   mysql -u root < sql/02_data_demo.sql
+   ```
+
+   Skrip demo bersifat idempoten, jadi aman dijalankan berulang kali.
+
 3. Salin konfigurasi database:
 
    ```bash
@@ -231,7 +240,13 @@ mengimpor Swing maupun JDBC.
 Dokumen pendukung:
 
 - `sql/01_schema_sirela.sql` — DDL empat tabel + data contoh + view.
+- `sql/02_data_demo.sql` — data demo tambahan yang idempoten.
 - `docs/class-diagram.md` — class diagram dan penjelasan relasi.
+- `docs/demo-script.md` — alur demo 7 menit, daftar screenshot, dan tanya jawab.
+- `docs/screenshots/` — screenshot aplikasi untuk demo.
+- `docs/release-notes-v1.0.0.md` — catatan rilis.
+- `docs/thumbnail-sirela.png` — thumbnail showcase 1200 × 630.
+- `docs/make-thumbnail.ps1` — skrip pembuat thumbnail.
 - `ROADMAP.md` — rencana Minggu 10 sampai 15.
 - `docs/checkpoint-log.md` — catatan progres tiap checkpoint.
 
