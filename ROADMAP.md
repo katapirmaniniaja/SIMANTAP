@@ -135,7 +135,7 @@ status berubah" berjalan penuh lewat GUI, input salah tidak mematikan aplikasi.
 - [x] README final + class diagram final.
 - [x] Build JAR: `mvn clean package`; uji `java -jar target/sirela.jar`.
 - [x] GitHub Release `v1.0.0` + upload JAR:
-      https://github.com/katapirmaniniaja/SIMANTAP/releases/tag/v1.0.0
+      https://github.com/katapirmaniniaja/SIRELA/releases/tag/v1.0.0
 - [x] `docs/checkpoint-log.md` diperbarui.
 
 **Definition of Done:** dosen bisa menjalankan JAR, 5 test hijau, ekspor CSV

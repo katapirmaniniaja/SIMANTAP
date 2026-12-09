@@ -9,11 +9,11 @@ melalui JDBC dengan pola DAO.
 > Status: **Checkpoint 4 selesai** — GUI admin end-to-end (lapangan, pelanggan,
 > reservasi, jadwal harian), Strategy Pattern untuk biaya, ekspor CSV di
 > `SwingWorker`, dan 40 unit/integration test hijau. JAR `target/sirela.jar`
-> sudah dapat dijalankan. Rilis: [v1.0.0](https://github.com/katapirmaniniaja/SIMANTAP/releases/tag/v1.0.0).
+> sudah dapat dijalankan. Rilis: [v1.0.0](https://github.com/katapirmaniniaja/SIRELA/releases/tag/v1.0.0).
 > Target demo: Minggu 15 (Demo Day).
 >
-> Repositori ini sebelumnya bernama SIMANTAP. Nama repositori dipertahankan
-> agar tautan akademik tidak berubah; isi kode kini sepenuhnya SIRELA.
+> Repositori ini sebelumnya bernama SIMANTAP. Sejak Desember 2026 namanya
+> diubah menjadi SIRELA; tautan lama otomatis dialihkan GitHub.
 
 ---
 
@@ -74,8 +74,8 @@ jadwal diperlakukan sama tanpa `instanceof`. Status reservasi mengikuti alur
 1. Clone repositori:
 
    ```bash
-   git clone https://github.com/katapirmaniniaja/SIMANTAP.git
-   cd SIMANTAP
+   git clone https://github.com/katapirmaniniaja/SIRELA.git
+   cd SIRELA
    ```
 
 2. Buat database dan tabel:

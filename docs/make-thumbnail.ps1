@@ -134,7 +134,7 @@ foreach ($row in $rows) {
 
 # Footer kecil.
 $fontFooter = New-Object System.Drawing.Font('Segoe UI', 14, [System.Drawing.FontStyle]::Regular)
-$g.DrawString('github.com/katapirmaniniaja/SIMANTAP', $fontFooter, $muted, 100, 552)
+$g.DrawString('github.com/katapirmaniniaja/SIRELA', $fontFooter, $muted, 100, 552)
 
 # Simpan.
 $bmp.Save($Output, [System.Drawing.Imaging.ImageFormat]::Png)

@@ -32,7 +32,7 @@ dan hasil demo singkat. Jangan menulis klaim yang belum benar-benar berjalan.
 - [x] Remote GitHub ditambahkan dan commit pertama di-push
 - [ ] Tautan repositori dicatat di spreadsheet/e-learning
 
-**Repositori:** https://github.com/katapirmaniniaja/SIMANTAP
+**Repositori:** https://github.com/katapirmaniniaja/SIRELA
 
 ### Bukti Teknis
 
@@ -227,7 +227,7 @@ kode. Uji klik-per-klik end-to-end perlu direkam saat sesi review.
 - [x] README final + class diagram final
 - [x] JAR `target/sirela.jar` dapat dijalankan
 - [x] GitHub Release `v1.0.0` + JAR:
-      https://github.com/katapirmaniniaja/SIMANTAP/releases/tag/v1.0.0
+      https://github.com/katapirmaniniaja/SIRELA/releases/tag/v1.0.0
 
 ### Bukti
 
@@ -238,7 +238,7 @@ kode. Uji klik-per-klik end-to-end perlu direkam saat sesi review.
 | CSV | `CsvExporterTest`: header, escaping, progres 1..2, kegagalan tulis |
 | JAR | `mvn clean package` → BUILD SUCCESS; `java -jar target/sirela.jar` berjalan |
 | Build | `target/sirela.jar` (shaded, termasuk Connector/J) |
-| Release | `v1.0.0` dipublikasikan: https://github.com/katapirmaniniaja/SIMANTAP/releases/tag/v1.0.0 |
+| Release | `v1.0.0` dipublikasikan: https://github.com/katapirmaniniaja/SIRELA/releases/tag/v1.0.0 |
 
 ### Rincian Test Tambahan
 
