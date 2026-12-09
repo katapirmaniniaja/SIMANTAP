@@ -9,7 +9,8 @@ melalui JDBC dengan pola DAO.
 > Status: **Checkpoint 4 selesai** — GUI admin end-to-end (lapangan, pelanggan,
 > reservasi, jadwal harian), Strategy Pattern untuk biaya, ekspor CSV di
 > `SwingWorker`, dan 40 unit/integration test hijau. JAR `target/sirela.jar`
-> sudah dapat dijalankan. Target rilis: Minggu 15 (Demo Day).
+> sudah dapat dijalankan. Rilis: [v1.0.0](https://github.com/katapirmaniniaja/SIMANTAP/releases/tag/v1.0.0).
+> Target demo: Minggu 15 (Demo Day).
 >
 > Repositori ini sebelumnya bernama SIMANTAP. Nama repositori dipertahankan
 > agar tautan akademik tidak berubah; isi kode kini sepenuhnya SIRELA.

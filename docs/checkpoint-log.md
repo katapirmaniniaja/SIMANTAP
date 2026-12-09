@@ -226,7 +226,8 @@ kode. Uji klik-per-klik end-to-end perlu direkam saat sesi review.
 - [x] JavaDoc lima method penting
 - [x] README final + class diagram final
 - [x] JAR `target/sirela.jar` dapat dijalankan
-- [x] GitHub Release `v1.0.0` (tag sudah di-push; unggah JAR lewat halaman release).
+- [x] GitHub Release `v1.0.0` + JAR:
+      https://github.com/katapirmaniniaja/SIMANTAP/releases/tag/v1.0.0
 
 ### Bukti
 
@@ -237,7 +238,7 @@ kode. Uji klik-per-klik end-to-end perlu direkam saat sesi review.
 | CSV | `CsvExporterTest`: header, escaping, progres 1..2, kegagalan tulis |
 | JAR | `mvn clean package` → BUILD SUCCESS; `java -jar target/sirela.jar` berjalan |
 | Build | `target/sirela.jar` (shaded, termasuk Connector/J) |
-| Release | Tag `v1.0.0` sudah di-push; release GitHub + JAR diunggah manual |
+| Release | `v1.0.0` dipublikasikan: https://github.com/katapirmaniniaja/SIMANTAP/releases/tag/v1.0.0 |
 
 ### Rincian Test Tambahan
 
