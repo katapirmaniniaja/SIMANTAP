@@ -4,8 +4,11 @@ Rancangan kelas Sistem Informasi Reservasi Lapangan Futsal. Diagram sumber ada
 di `docs/class-diagram.mmd`; pratinjau Mermaid dapat dibuka di Visual Studio Code
 dengan ekstensi Markdown Preview Mermaid Support.
 
-> Catatan: `docs/class-diagram.png` lama sudah dihapus karena masih memakai
-> domain SIMANTAP. Ekspor ulang PNG dari Mermaid setelah diagram ini final.
+![Class Diagram SIRELA](class-diagram.png)
+
+> Gambar final hasil ekspor Mermaid Chart: `docs/class-diagram.png`
+> (8328 × 4073 px). Versi teks tetap disimpan di `docs/class-diagram.mmd` agar
+> diagram dapat diedit ulang.
 
 ```mermaid
 classDiagram

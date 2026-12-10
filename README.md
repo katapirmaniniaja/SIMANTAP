@@ -243,6 +243,7 @@ Dokumen pendukung:
 - `sql/01_schema_sirela.sql` — DDL empat tabel + data contoh + view.
 - `sql/02_data_demo.sql` — data demo tambahan yang idempoten.
 - `docs/class-diagram.md` — class diagram dan penjelasan relasi.
+- `docs/class-diagram.png` — gambar class diagram final (hasil ekspor Mermaid).
 - `docs/demo-script.md` — alur demo 7 menit, daftar screenshot, dan tanya jawab.
 - `docs/screenshots/` — screenshot aplikasi untuk demo.
 - `docs/release-notes-v1.0.0.md` — catatan rilis.
